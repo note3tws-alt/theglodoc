@@ -30,7 +30,7 @@ Prepared 26 Nov 2026 for theglodoc.in (Dr. Athmika Prakash). It builds on `repor
 ## 2. What the research found about the brand
 | Item | Finding | Source / status |
 |---|---|---|
-| Identity | Dr. Athmika Prakash. BHMS (Bachelor of Homoeopathic Medicine and Surgery). FMC (Fellowship in Medical Cosmetology). Certified Consultant Medical Cosmetologist. Kannur, Kerala | FMC confirmed by client 26 Nov 2026; the issuing body is not confirmed |
+| Identity | Dr. Athmika Prakash. BHMS (Bachelor of Homoeopathic Medicine and Surgery). FMC (Fellowship in Medical Cosmetology). Certified Consultant Medical Cosmetologist. Kannur, Kerala | FMC from ILAMED, confirmed by client 26 and 30 Nov 2026 |
 | Type of doctor | **Homoeopathic doctor (BHMS)**, not an MBBS physician or a specialist. Her regulator is the **National Commission for Homoeopathy (NCH)**, not the NMC | Inferred from the BHMS degree. Confirm her registration (State Board / NCH register) |
 | Content | Short videos on women's health, everyday and gut health, skin and hair, and medical cosmetology. Five YouTube Shorts are linked on the site | Existing site |
 | Platforms | Instagram @the.glodoc (12.3K followers, per the handoff); YouTube @The.glodoc | Follower count is not re-verified (Instagram cannot be fetched from here) |
@@ -205,8 +205,8 @@ The only accessibility issue was low contrast on the "(optional)" form labels. I
 
 **Items for you to decide or confirm**
 - **Hero line: "People's most viewed and favourite health influencer."** This is an unsubstantiated superlative. ASCI, the NMC-style rules and the DHA standard all treat this kind of claim as risky. **Recommend replacing it** with a measurable line. It has been left unchanged because it was your earlier request.
-- **"FMC" = Fellowship in Medical Cosmetology** (confirmed 26 Nov). Now spelled out on the About page, the media kit and in schema. Still needed: the issuing body.
-- **Is Dr. Athmika willing to do product education at all?** If not, remove that format from `seo/pages_growth.py`.
+- **"FMC" = Fellowship in Medical Cosmetology** (confirmed 26 Nov). Now spelled out on the About page, the media kit and in schema. Issued by ILAMED (confirmed 30 Nov).
+- **Product education:** confirmed on 30 Nov that she is open to product posts. The format stays, limited to wellness, skincare and haircare, labelled as paid, and claims-reviewed. Medicines, drugs and devices remain excluded.
 - **Medical cosmetology procedures.** A homoeopath performing aesthetic procedures may be restricted in some states. Confirm what she actually performs, versus explains, before any procedure-related partnership.
 
 ## 10. Analytics and conversion tracking
@@ -239,9 +239,9 @@ The only accessibility issue was low contrast on the "(optional)" form labels. I
    - age and gender split
 2. **YouTube subscribers.**
 3. **Content languages**, e.g. Malayalam and English.
-4. **Registration details:** council, number, and whether to show them. Also the issuing body for the FMC and the cosmetology certificate.
+4. **Registration details:** council, number, and whether to show them. (FMC issuer confirmed: ILAMED.)
 5. **Past brand collaborations, talks and campaigns** she is happy to list, and any **press or interviews**.
-6. **Whether she does product education at all**, and any categories she refuses.
+6. Any product categories she refuses (she is open to product posts, confirmed 30 Nov).
 7. **GA4 Measurement ID.**
 8. **Video details** (title, date, one-line summary) for each featured video. These are needed for VideoObject schema and video pages.
 9. **Offline consultation location and days**, if she wants them shown. Fees stay private.
