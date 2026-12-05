@@ -7,7 +7,7 @@ window.SITE = {
   "consultations": "4,000+",
   "email": "drathmika999@gmail.com",
   "ga4Id": "",
-  "instagramFollowers": "12.3K",
+  "instagramFollowers": "13.2K",
   "youtubeSubscribers": "",
   "avgReelViews": "",
   "avgReach30d": "",

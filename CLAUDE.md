@@ -1,7 +1,7 @@
 # THEGLODOC (theglodoc.in) - project handoff for Claude Code
 
 Personal website + brand media kit for **Dr. Athmika Prakash** (doctor, certified consultant medical cosmetologist, health educator, creator; Kannur, Kerala). Client contact/owner: Abhishek Prakash (Dubai). Brand name is written THEGLODOC.
-Instagram @the.glodoc (https://www.instagram.com/the.glodoc/, 12.3K followers), YouTube @The.glodoc (https://www.youtube.com/@The.glodoc), email drathmika999@gmail.com, "4,000+ patient consultations", online + offline.
+Instagram @the.glodoc (https://www.instagram.com/the.glodoc/, 13.2K followers), YouTube @The.glodoc (https://www.youtube.com/@The.glodoc), email drathmika999@gmail.com, "4,000+ patient consultations", online + offline.
 
 ## Design rules (keep)
 Theme v2 (adopted 5 Dec 2026 at the client's request, layout inspired by drfathiemara.com; no text or images copied): white + sage palette (`--sage:#4a5c4b`, `--sage-100:#e3e9dd`, `--sage-50:#f3f5f0`, accent `--accent:#3f6b4c`, dark card `--dark:#2f3d31`). Fonts: Manrope (body, 700 headings) + Playfair Display italic for accent words (`<em>` inside h1/h2). Floating white pill header, pill buttons, rounded tinted cards with icon tiles, dark feature card, dark footer. Theme CSS lives in `seo/theme.css`; homepage layout in `seo/home_v2.py`. Only the name "Dr. Athmika" animates (per-letter, italic serif); consultations number counts 1 -> 4,000+. No phone/WhatsApp. No "Doctor · Creator · Vlogger" line. Hero H1: "Real health talk. With Dr. Athmika."

@@ -410,7 +410,7 @@ about_body = f'''<section><div class="wrap tight"><div class="prose">
 <h2>Qualifications</h2>
 <ul><li><strong>BHMS</strong>, Bachelor of Homoeopathic Medicine and Surgery</li><li><strong>FMC</strong>, Fellowship in Medical Cosmetology, ILAMED</li><li><strong>Certified Consultant Medical Cosmetologist</strong></li></ul>
 <h2>Experience</h2>
-<ul><li><strong>4,000+</strong> patient consultations completed, online and offline</li><li>Health educator and content creator on <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">Instagram</a> (<span data-site="instagramFollowers">12.3K</span> followers) and <a href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl">YouTube</a></li></ul>
+<ul><li><strong>4,000+</strong> patient consultations completed, online and offline</li><li>Health educator and content creator on <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">Instagram</a> (<span data-site="instagramFollowers">{ST["instagramFollowers"]}</span> followers) and <a href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl">YouTube</a></li></ul>
 <h2>What she covers</h2>
 <ul><li><a href="/womens-health/">Women's health</a>: periods, hormones, checkups and pregnancy myths</li><li><a href="/gut-health/">Gut and everyday health</a>: digestion, routine tests and common deficiencies</li><li><a href="/skin-and-hair/">Skin and hair</a>: common concerns, myths and what to ask a doctor</li><li><a href="/medical-cosmetology/">Medical cosmetology</a>: what procedures are and who they suit</li></ul>
 <h2>Work with her</h2>
