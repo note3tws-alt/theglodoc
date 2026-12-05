@@ -1,7 +1,6 @@
 {
   "name": "theglodoc-site",
   "private": true,
-  "type": "module",
   "description": "Netlify functions for theglodoc.in (live Instagram follower count). The site itself is pre-built into site-seo/ by seo/build.py.",
   "dependencies": {
     "@netlify/blobs": "^8.1.0"
