@@ -38,7 +38,7 @@ _fol_stat = (f'<div><strong data-site="instagramFollowers">{_fol}</strong><span>
 hero = f'''<header class="h2-hero" id="top">
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow">Doctor · Health educator · Creator</p>
+      <p class="eyebrow">Health education by a doctor</p>
       {_h1}
       {_lede}
       {_cred}
