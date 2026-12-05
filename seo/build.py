@@ -134,6 +134,7 @@ body{margin:0}[hidden]{display:none!important}
   .tight{padding-block:60px}
 }
 """
+css += open('seo/theme.css', encoding='utf-8').read()
 open(f'{OUT}/styles.css', 'w', encoding='utf-8').write(css)
 
 js = re.search(r'<script>\n\(function\(\)\{\n  var S=window\.SITE.*?</script>', src, re.S).group(0)[len('<script>\n'):-len('</script>')]
@@ -258,7 +259,7 @@ def head(title, desc, path, extra_ld, og_type='website', preload=''):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,400;1,500&display=swap">
 {preload}<script type="application/ld+json">{json.dumps(graph, ensure_ascii=False, separators=(',', ':'))}</script>
 <script>window.GLODOC_LIVE=true</script>
 </head>
@@ -391,6 +392,7 @@ for _o, _n in [('name="partnership" method="POST"', 'name="partnership-quick" me
 body = body.replace('<button class="btn" id="f-submit" type="submit">', '<button class="btn" type="submit">').replace('<p class="enq-status" id="f-status"', '<p class="enq-status"')
 body = re.sub(r'<footer>.*?</footer>', FOOT, body, flags=re.S)
 body = body.replace('<main>', '<main>')
+exec(open('seo/home_v2.py', encoding='utf-8').read())  # homepage v2 layout
 hp_ld = [website, org, person,
          {'@type': 'ProfilePage', '@id': ROOT + '/#webpage', 'url': ROOT + '/', 'name': h_title, 'description': h_desc, 'inLanguage': 'en-IN',
           'isPartOf': {'@id': SITE_ID}, 'mainEntity': {'@id': PERSON_ID}, 'dateModified': TODAY}]

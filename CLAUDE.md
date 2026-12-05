@@ -4,11 +4,12 @@ Personal website + brand media kit for **Dr. Athmika Prakash** (doctor, certifie
 Instagram @the.glodoc (https://www.instagram.com/the.glodoc/, 12.3K followers), YouTube @The.glodoc (https://www.youtube.com/@The.glodoc), email drathmika999@gmail.com, "4,000+ patient consultations", online + offline.
 
 ## Design rules (keep)
-White + sage green (`--sage:#4a5c4b`, `--sage-100:#e3e9dd`, `--sage-50:#f3f5f0`), Times New Roman (Tinos fallback), minimal and premium. Only the name "Dr. Athmika" animates (per-letter); consultations number counts 1 -> 4,000+. No phone/WhatsApp. No "Doctor · Creator · Vlogger" line. Hero H1: "Real health talk. With Dr. Athmika."
+Theme v2 (adopted 5 Dec 2026 at the client's request, layout inspired by drfathiemara.com; no text or images copied): white + sage palette (`--sage:#4a5c4b`, `--sage-100:#e3e9dd`, `--sage-50:#f3f5f0`, accent `--accent:#3f6b4c`, dark card `--dark:#2f3d31`). Fonts: Manrope (body, 700 headings) + Playfair Display italic for accent words (`<em>` inside h1/h2). Floating white pill header, pill buttons, rounded tinted cards with icon tiles, dark feature card, dark footer. Theme CSS lives in `seo/theme.css`; homepage layout in `seo/home_v2.py`. Only the name "Dr. Athmika" animates (per-letter, italic serif); consultations number counts 1 -> 4,000+. No phone/WhatsApp. No "Doctor · Creator · Vlogger" line. Hero H1: "Real health talk. With Dr. Athmika."
 
 ## Layout
 - `data/site.json` SINGLE SOURCE for every editable fact/statistic (followers, audience insights, languages, GA4 ID, collaborations, press). Empty values are hidden on the site and PDF, never shown as placeholders.
 - `seo/build.py`  CURRENT generator. Run from project root: `python3 seo/build.py` -> writes `site-seo/` (incl. generated `config.js` and media kit PDF) and `deploy-packages/glodoc-seo-deploy.zip`. Reads `backup/site/index.html` (pre-SEO homepage), `data/site.json`, `photos/`, `thumbs/`, `icons/`. Needs Pillow, node + playwright (for the PDF).
+- `seo/home_v2.py` (exec'd by build.py): homepage v2 sections (hero stats, topic chips, why cards, topic cards, video carousel, partnership dark card, consultations, Instagram band, FAQ, quick enquiry form). `seo/theme.css` is appended to styles.css.
 - `seo/pages_growth.py` (exec'd by build.py): /brand-partnerships/, /media-kit/ (+ PDF via `seo/pdf.js`), /editorial-policy/, /medical-disclaimer/, /privacy-policy/, /terms/. Partnership copy follows the compliance findings in `reports/SEO-Growth-Report.md` section 9.
 - `seo/keywords.py` regenerates `reports/keyword-research-v2.csv`, regional maps and `keyword-to-url-mapping-v2.csv`.
 - `templates/ARTICLE-TEMPLATE.md` structure, schema and compliance checklist for health articles.
