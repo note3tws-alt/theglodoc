@@ -1,0 +1,5 @@
+# Netlify deploys the pre-built site from GitHub. Run `python3 seo/build.py` locally (or in Claude Code)
+# and commit site-seo/; every push to the production branch then deploys automatically.
+[build]
+  publish = "site-seo"
+  command = ""
