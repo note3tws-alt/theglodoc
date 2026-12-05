@@ -29,6 +29,7 @@
   });
 })();
 
+document.addEventListener("play",function(e){if(e.target.tagName!=="VIDEO")return;document.querySelectorAll("video").forEach(function(v){if(v!==e.target)v.pause();});},true);
 /* Analytics: GA4 loads only when data/site.json has a ga4Id. Events are pushed to dataLayer either way. */
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}

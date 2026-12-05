@@ -51,11 +51,11 @@ FORMATS = [
     ('Events and speaking', 'Talks, workshops and health camps for organisations, colleges and corporate wellness programmes.'),
 ]
 NOT_DONE = [
-    'Promotion or endorsement of prescription medicines, drugs or medical devices.',
+    'Promotion or endorsement of prescription medicines or medical devices.',
     'Claims of cure, guaranteed results, or words such as "best", "100%" or "no side effects".',
     'Patient testimonials, before-and-after images or patient stories without documented consent.',
     'Fear-based messaging, or content that encourages self-diagnosis or self-medication.',
-    'Supplements or products whose claims cannot be supported by evidence.',
+    'Supplement or wellness claims that the brand cannot back with evidence or approved labelling.',
     'Undisclosed paid content. Every paid partnership is labelled.',
 ]
 PROCESS = [
@@ -70,7 +70,7 @@ AUDIENCES = [
     ('Haircare and personal care', 'Hair-fall, scalp care and everyday personal care products, explained without overpromising.'),
     ('Hospitals and clinics', 'Awareness campaigns, screening drives, health camps and patient education.'),
     ('Health-tech and diagnostics', 'Explaining tests, apps and digital health tools in plain language.'),
-    ('Wellness and nutrition', 'Evidence-based wellness, nutrition and lifestyle products.'),
+    ('Wellness and nutrition', 'Supplements, gut health, nutrition and lifestyle products, with claims checked against the label.'),
     ('Agencies and PR teams', 'Doctor-led voices for healthcare communication and media campaigns.'),
     ('Public health and NGOs', 'Myth-busting, awareness days and community health education.'),
     ('Colleges and corporates', 'Talks and workshops on women\'s health and everyday wellbeing.'),
@@ -81,7 +81,7 @@ FAQ = [
     ('Does Dr. Athmika accept every partnership?', 'No. Each enquiry is checked for fit with her audience, the evidence behind the product, and the professional and advertising rules that apply to doctors. She declines work that does not meet those standards.'),
     ('Which countries do you work with?', 'Enquiries are welcome from organisations in India, the UAE and the wider Gulf. Dr. Athmika is based in Kannur, Kerala. For campaigns aimed at the UAE, the required permits and approvals are confirmed before any content is produced.'),
     ('Is paid content disclosed?', 'Yes. Every paid partnership is labelled clearly at the start of the content, in line with ASCI guidelines in India and the rules of the platform.'),
-    ('Can she promote medicines or treatments?', 'No. She does not endorse prescription medicines, drugs or medical devices, and she does not promise treatment outcomes.'),
+    ('Can she promote medicines or treatments?', 'No. She does not endorse prescription medicines or medical devices, and she does not promise treatment outcomes. Over-the-counter wellness products and supplements are considered case by case, with claims checked against the label.'),
     ('What are the rates?', 'Rates depend on the format, the number of deliverables and usage rights. They are shared after the brief is reviewed.'),
     ('How soon will we hear back?', 'The team aims to reply to complete enquiries within a few working days.'),
 ]
@@ -116,7 +116,14 @@ t = [('Home', '/'), ('Brand partnerships', '/brand-partnerships/')]
 faq_html = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
 _past = DATA.get('pastCollaborations') or []
 collab_block = ('<section class="tint"><div class="wrap tight"><div class="shead"><p class="eyebrow">Collaborations</p><h2>Brands she has <em>worked with.</em></h2></div>'
-                '<ul class="brands">' + ''.join(f'<li>{html.escape(x)}</li>' for x in _past) + '</ul></div></section>') if _past else ''
+                '<ul class="brands">' + ''.join(f'<li>{brand_logo(x)}<span>{html.escape(x)}</span></li>' for x in _past) + '</ul></div></section>') if _past else ''
+_bv = DATA.get('brandVideos') or []
+def brand_video_cards():
+    return ''.join(f'<figure class="bvid"><video controls playsinline preload="none" poster="/videos/brand/{v["slug"]}.jpg" width="480" height="852"><source src="/videos/brand/{v["slug"]}.mp4" type="video/mp4"></video>'
+                   f'<figcaption><span class="paid">Paid partnership</span><strong class="bname">{brand_logo(v["brand"], 22)}{html.escape(v["brand"])}</strong><span>{html.escape(v["title"])}</span></figcaption></figure>' for v in _bv)
+bv_block = ('<section id="brand-videos"><div class="wrap tight"><div class="shead"><p class="eyebrow">Recent brand work</p><h2>Brand videos <em>she has made.</em></h2>'
+            '<p class="lede">Doctor-explained product videos from recent paid collaborations, each labelled as a paid partnership.</p></div>'
+            f'<div class="bvids">{brand_video_cards()}</div></div></section>') if _bv else ''
 bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <p class="lede">{POSITIONING}</p>
 <ul class="fact-list" style="max-width:none">{stat_items()}</ul>
@@ -124,6 +131,7 @@ bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <div class="row"><a class="btn" href="#enquiry">Send a partnership enquiry</a><a class="link" href="/media-kit/">View the media kit</a></div>
 </div></div></section>
 {collab_block}
+{bv_block}
 <section{' class="tint"' if not _past else ''}><div class="wrap tight"><h2 style="margin-bottom:28px">Brands and organisations she works with</h2>
 <div class="cards">{''.join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in AUDIENCES)}</div></div></section>
 <section><div class="wrap tight"><div class="prose">
@@ -242,7 +250,7 @@ legal('/editorial-policy/', 'Editorial Policy | THEGLODOC by Dr. Athmika Prakash
 <h2>Sources</h2><p>Articles are based on recognised sources such as the World Health Organization, the Indian Council of Medical Research, the Ministry of Health and Family Welfare, national and international clinical guidelines, and peer-reviewed research. Sources are listed at the end of each article.</p>
 <h2>Accuracy and limits</h2><ul><li>Content explains health topics in general terms. It is not a diagnosis or a treatment plan for any individual.</li><li>Where evidence is limited or uncertain, the article says so.</li><li>Content does not promise results, and avoids sensational headlines.</li></ul>
 <h2>Review and updates</h2><p>Articles are reviewed at least once a year, and sooner when guidance changes. If you spot an error, email <a href="mailto:{EMAIL}">{EMAIL}</a> and it will be checked and corrected.</p>
-<h2>Paid partnerships</h2><p>Editorial content is never paid for. Paid partnerships are labelled clearly, follow the standards on the <a href="/brand-partnerships/">brand partnerships</a> page, and do not influence health articles. Dr. Athmika does not endorse prescription medicines, drugs or medical devices.</p>
+<h2>Paid partnerships</h2><p>Editorial content is never paid for. Paid partnerships are labelled clearly, follow the standards on the <a href="/brand-partnerships/">brand partnerships</a> page, and do not influence health articles. Dr. Athmika does not endorse prescription medicines or medical devices.</p>
 <h2>Use of artificial intelligence</h2><p>Tools may help with drafting or formatting, but every health statement is checked by Dr. Athmika against the sources before it is published.</p>''')
 
 legal('/medical-disclaimer/', 'Medical Disclaimer | THEGLODOC by Dr. Athmika Prakash',

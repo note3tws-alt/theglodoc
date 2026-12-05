@@ -30,7 +30,38 @@
     "audienceGender": ""
   },
   "pastCollaborations": [
-    "Purplle (Dermdoc)"
+    "Purplle (Dermdoc)",
+    "Coforest",
+    "Wrrens",
+    "HK Vitals",
+    "Nutriwave"
   ],
-  "press": []
+  "press": [],
+  "brandVideos": [
+    {
+      "brand": "Purplle (Dermdoc)",
+      "title": "Tinted sunscreen for dullness and white cast",
+      "slug": "dermdoc-tinted-sunscreen"
+    },
+    {
+      "brand": "Coforest",
+      "title": "Anti-ageing skincare with Centella asiatica",
+      "slug": "coforest-anti-ageing"
+    },
+    {
+      "brand": "Wrrens",
+      "title": "Starting retinol: a beginner-friendly serum",
+      "slug": "retinol-serum"
+    },
+    {
+      "brand": "HK Vitals",
+      "title": "Glutathione skin tablets explained",
+      "slug": "hk-vitals-skin"
+    },
+    {
+      "brand": "Nutriwave",
+      "title": "Gut Reboot probiotic explained",
+      "slug": "nutriwave-gut-reboot"
+    }
+  ]
 }
