@@ -38,7 +38,7 @@ _fol_stat = (f'<div><strong data-site="instagramFollowers">{_fol}</strong><span>
 hero = f'''<header class="h2-hero" id="top">
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow">Doctor · Health educator · Creator</p>
+      <p class="eyebrow">Health education by a doctor</p>
       {_h1}
       {_lede}
       {_cred}
@@ -90,6 +90,9 @@ videos = f'''<section id="videos">
 </section>'''
 
 _v = VIDEOS
+_past = DATA.get('pastCollaborations') or []
+brands = ('<section class="chips" aria-label="Brands she has worked with"><div class="wrap" style="padding-block:24px 0"><p class="eyebrow" style="text-align:center;margin-bottom:14px">Brands she has worked with</p><ul class="brands">'
+          + ''.join(f'<li>{html.escape(x)}</li>' for x in _past) + '</ul></div></section>') if _past else ''
 partner = f'''<section class="tint" id="partnerships">
   <div class="wrap">
     <div class="split">
@@ -97,8 +100,8 @@ partner = f'''<section class="tint" id="partnerships">
       <div class="dark-card">
         <p class="eyebrow">Partnerships</p>
         <h2>Partner with <em>THEGLODOC.</em></h2>
-        <p>Doctor-led health education for hospitals, health-tech, wellness brands and agencies. Every partnership is reviewed and disclosed.</p>
-        <ul class="ticks"><li>Health awareness campaigns</li><li>Education series and product education</li><li>Talks, podcasts and interviews</li></ul>
+        <p>Paid collaborations for skincare, haircare, wellness and healthcare brands and agencies. Every partnership is reviewed and disclosed.</p>
+        <ul class="ticks"><li>Doctor-explained skincare and haircare product Reels</li><li>Health awareness campaigns and education series</li><li>Talks, podcasts and interviews</li></ul>
         <div class="cta-row"><a class="btn light" href="/brand-partnerships/">Brand partnerships {ARR}</a><a class="btn line-light" href="/media-kit/">View the media kit</a></div>
       </div>
     </div>
@@ -151,5 +154,5 @@ enquiry = f'''<section class="tint" id="enquiry">
   </div>
 </section>'''
 
-body = (header() + '\n\n' + hero + '\n\n<main>\n' + '\n\n'.join([chips, why, topics, videos, partner, consult, ig, faq, enquiry])
+body = (header() + '\n\n' + hero + '\n\n<main>\n' + '\n\n'.join([chips, brands, why, topics, videos, partner, consult, ig, faq, enquiry])
         + '\n</main>\n\n' + FOOT)

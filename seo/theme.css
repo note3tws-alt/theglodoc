@@ -190,3 +190,11 @@ footer .logo svg circle{fill:#fff}footer .logo svg path{fill:var(--dark)}
   .menu summary{padding:9px 16px}
   .enq-form input,.enq-form select,.enq-form textarea{font-size:16px}
 }
+
+/* brand collaborations list (from data/site.json pastCollaborations; hidden when empty) */
+.brands{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.brands li{padding:12px 22px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;letter-spacing:.02em;color:var(--head)}
+
+/* calmer hero (5 Dec 2026): name letters rise in once (no repeating glint); portrait no longer slides in */
+.reveal .nm .l{animation:chrise 1s cubic-bezier(.19,1,.22,1) both;animation-delay:calc(var(--c)*40ms + .2s)}
+.h2-hero .portrait{animation:none}

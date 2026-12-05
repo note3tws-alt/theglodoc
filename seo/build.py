@@ -340,7 +340,7 @@ def vid_cards(sel=None):
 
 # ================= HOMEPAGE =================
 h_title = 'Dr. Athmika Prakash | Doctor & Health Educator | THEGLODOC'
-h_desc = "Meet Dr. Athmika Prakash, a doctor and health educator in Kerala sharing clear insights on women's health, gut health, skin, hair and everyday wellness."
+h_desc = "Dr. Athmika Prakash is a doctor, skincare and health educator in Kerala sharing clear advice on skin, hair and women's health, and partnering with brands."
 _i = src.index('<div class="top">')
 body = src[_i:src.index('<script>', _i)]
 body = header() + '\n\n' + body[body.index('<header class="hero"'):]

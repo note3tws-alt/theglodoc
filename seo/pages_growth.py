@@ -36,17 +36,19 @@ AS_OF = f'<p class="small">Figures as of {html.escape(DATA["statsAsOf"])}, from 
 QUALS = ''.join(f'<li>{html.escape(q)}</li>' for q in DATA['qualifications'])
 LANGS = DATA.get('contentLanguages', '')
 
-POSITIONING = ("Dr. Athmika Prakash is a doctor (BHMS) and certified consultant medical cosmetologist from Kannur, Kerala. "
-               "As THEGLODOC, she explains women's health, everyday health, skin and hair in short, plain-language videos for people who want "
-               "health information they can trust. For healthcare organisations and responsible health brands, she offers doctor-led, "
-               "education-first content that is checked for accuracy and clearly disclosed.")
+POSITIONING = ("Dr. Athmika Prakash is a doctor (BHMS) with a Fellowship in Medical Cosmetology, and a health and skincare creator from Kannur, Kerala. "
+               "As THEGLODOC, she explains skin, hair, women's health and everyday health in short, plain-language videos for people who want "
+               "advice they can trust. For skincare, haircare, personal care and wellness brands, and for healthcare organisations, she creates "
+               "doctor-explained content that is checked for accuracy and clearly disclosed.")
 
 FORMATS = [
+    ('Doctor-explained product Reels', 'For skincare, sunscreen, haircare and personal care brands: what the product does, the key ingredients, who it suits and how to use it, shown on camera by a doctor. Labelled as a paid partnership.'),
+    ('Ingredient and routine explainers', 'Content built around an ingredient or a routine (for example niacinamide, sunscreen use or a hair-fall routine) that features the product naturally.'),
+    ('Launch Story sets', 'Story sequences with a link for launches, offers and marketplace listings.'),
     ('Health awareness campaigns', 'Short videos and Story sets that explain a health topic, a screening or a habit, for awareness days, hospital outreach and public health messaging.'),
     ('Educational content series', 'A multi-part series that explains a topic properly, where one Reel is not enough.'),
     ('Expert interviews and podcasts', 'Interviews, panels, Lives and podcast episodes on women\'s health, skin, hair and everyday health.'),
     ('Events and speaking', 'Talks, workshops and health camps for organisations, colleges and corporate wellness programmes.'),
-    ('Product education', 'For suitable wellness, skincare and haircare products: what the product is, who it is and is not for, and how to use it sensibly. Clearly labelled as a paid partnership.'),
 ]
 NOT_DONE = [
     'Promotion or endorsement of prescription medicines, drugs or medical devices.',
@@ -64,14 +66,18 @@ PROCESS = [
     ('Publish and report', 'Content goes live with clear disclosure, and performance figures are shared after the campaign.'),
 ]
 AUDIENCES = [
+    ('Skincare and beauty brands', 'Sunscreens, serums, cleansers and D2C skincare: product education Reels with a doctor explaining ingredients and use.'),
+    ('Haircare and personal care', 'Hair-fall, scalp care and everyday personal care products, explained without overpromising.'),
     ('Hospitals and clinics', 'Awareness campaigns, screening drives, health camps and patient education.'),
     ('Health-tech and diagnostics', 'Explaining tests, apps and digital health tools in plain language.'),
-    ('Wellness and personal care', 'Evidence-based skincare, haircare, nutrition and lifestyle products.'),
+    ('Wellness and nutrition', 'Evidence-based wellness, nutrition and lifestyle products.'),
     ('Agencies and PR teams', 'Doctor-led voices for healthcare communication and media campaigns.'),
     ('Public health and NGOs', 'Myth-busting, awareness days and community health education.'),
     ('Colleges and corporates', 'Talks and workshops on women\'s health and everyday wellbeing.'),
 ]
 FAQ = [
+    ('Do you collaborate with skincare and haircare brands?', 'Yes. Product education for skincare, sunscreen, haircare and personal care brands is one of the main formats. Dr. Athmika explains what the product does, the key ingredients, who it suits and how to use it, and the post is labelled as a paid partnership.'),
+    ('Can we use the content in our ads or on our marketplace listings?', 'Usage rights, ad whitelisting and reposting are agreed per campaign and priced with the brief.'),
     ('Does Dr. Athmika accept every partnership?', 'No. Each enquiry is checked for fit with her audience, the evidence behind the product, and the professional and advertising rules that apply to doctors. She declines work that does not meet those standards.'),
     ('Which countries do you work with?', 'Enquiries are welcome from organisations in India, the UAE and the wider Gulf. Dr. Athmika is based in Kannur, Kerala. For campaigns aimed at the UAE, the required permits and approvals are confirmed before any content is produced.'),
     ('Is paid content disclosed?', 'Yes. Every paid partnership is labelled clearly at the start of the content, in line with ASCI guidelines in India and the rules of the platform.'),
@@ -108,13 +114,17 @@ def partnership_form():
 # ================= BRAND PARTNERSHIPS =================
 t = [('Home', '/'), ('Brand partnerships', '/brand-partnerships/')]
 faq_html = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+_past = DATA.get('pastCollaborations') or []
+collab_block = ('<section class="tint"><div class="wrap tight"><div class="shead"><p class="eyebrow">Collaborations</p><h2>Brands she has <em>worked with.</em></h2></div>'
+                '<ul class="brands">' + ''.join(f'<li>{html.escape(x)}</li>' for x in _past) + '</ul></div></section>') if _past else ''
 bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <p class="lede">{POSITIONING}</p>
 <ul class="fact-list" style="max-width:none">{stat_items()}</ul>
 {AS_OF}
 <div class="row"><a class="btn" href="#enquiry">Send a partnership enquiry</a><a class="link" href="/media-kit/">View the media kit</a></div>
 </div></div></section>
-<section class="tint"><div class="wrap tight"><h2 style="margin-bottom:28px">Who she works with</h2>
+{collab_block}
+<section{' class="tint"' if not _past else ''}><div class="wrap tight"><h2 style="margin-bottom:28px">Brands and organisations she works with</h2>
 <div class="cards">{''.join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in AUDIENCES)}</div></div></section>
 <section><div class="wrap tight"><div class="prose">
 <h2>Ways to collaborate</h2>
@@ -132,10 +142,14 @@ bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <p class="lede">Share the brief and the team will reply by email. Prefer email? Write to <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a>.</p>
 <p class="small">Patients: please use the <a class="link" href="/contact/">contact page</a> for consultation enquiries.</p></div>
 {partnership_form()}</div></section>'''
-write('/brand-partnerships/', 'Doctor-Led Health Brand Partnerships | THEGLODOC',
-      'Partner with Dr. Athmika Prakash, a doctor and health educator from Kerala, for health awareness campaigns, education content and talks in India and the UAE.',
-      page_hero('Brand partnerships with Dr. Athmika', 'Doctor-led health education for hospitals, health-tech, wellness brands and agencies in India, the UAE and the Gulf.', t),
-      bp_body, t)
+write('/brand-partnerships/', 'Skincare & Health Brand Collaborations | Dr. Athmika',
+      'Collaborate with Dr. Athmika Prakash, a doctor-creator from Kerala, on paid skincare, haircare and wellness Reels and health campaigns in India and the UAE.',
+      page_hero('Brand collaborations with Dr. Athmika', 'Doctor-explained product Reels and health campaigns for skincare, haircare, wellness and healthcare brands in India, the UAE and the Gulf.', t),
+      bp_body, t, extra=[{'@type': 'Service', '@id': ROOT + '/brand-partnerships/#service', 'name': 'Doctor-led brand collaborations and product education content',
+       'serviceType': 'Influencer marketing and health education content', 'provider': {'@id': PERSON_ID},
+       'areaServed': [{'@type': 'Country', 'name': 'India'}, {'@type': 'Country', 'name': 'United Arab Emirates'}],
+       'audience': {'@type': 'BusinessAudience', 'audienceType': 'Skincare, haircare, personal care, wellness and healthcare brands and agencies'},
+       'url': ROOT + '/brand-partnerships/'}])
 
 # ================= MEDIA KIT =================
 t = [('Home', '/'), ('Media kit', '/media-kit/')]
