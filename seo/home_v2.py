@@ -136,7 +136,7 @@ FAQS = [('Is the content on THEGLODOC medical advice?', 'No. The videos and page
         ('Does Dr. Athmika offer consultations?', 'Yes, both online and offline. The <a class="link" href="/consultations/">consultations page</a> explains how they work.'),
         ('What are her qualifications?', 'BHMS (Bachelor of Homoeopathic Medicine and Surgery), a Fellowship in Medical Cosmetology (FMC) from ILAMED, and certification as a consultant medical cosmetologist.'),
         ('What topics does she cover?', "Women's health, gut and everyday health, skin and hair, and medical cosmetology, with new videos on Instagram and YouTube."),
-        ('How can brands and hospitals work with her?', 'Use the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a> or the media kit. Every partnership is disclosed, and she does not endorse medicines or medical devices.')]
+        ('How can brands and hospitals work with her?', 'Use the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a> or the media kit. Every partnership is disclosed, and she does not endorse prescription medicines or medical devices.')]
 faq = ('<section class="tint" id="faq"><div class="wrap"><div class="shead"><p class="eyebrow">FAQ</p><h2>Common <em>questions.</em></h2></div>'
        '<div class="faqs faq-wrap">' + ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQS)
        + '</div></div></section>')

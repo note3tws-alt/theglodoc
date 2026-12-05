@@ -51,11 +51,11 @@ FORMATS = [
     ('Events and speaking', 'Talks, workshops and health camps for organisations, colleges and corporate wellness programmes.'),
 ]
 NOT_DONE = [
-    'Promotion or endorsement of prescription medicines, drugs or medical devices.',
+    'Promotion or endorsement of prescription medicines or medical devices.',
     'Claims of cure, guaranteed results, or words such as "best", "100%" or "no side effects".',
     'Patient testimonials, before-and-after images or patient stories without documented consent.',
     'Fear-based messaging, or content that encourages self-diagnosis or self-medication.',
-    'Supplements or products whose claims cannot be supported by evidence.',
+    'Supplement or wellness claims that the brand cannot back with evidence or approved labelling.',
     'Undisclosed paid content. Every paid partnership is labelled.',
 ]
 PROCESS = [
@@ -70,7 +70,7 @@ AUDIENCES = [
     ('Haircare and personal care', 'Hair-fall, scalp care and everyday personal care products, explained without overpromising.'),
     ('Hospitals and clinics', 'Awareness campaigns, screening drives, health camps and patient education.'),
     ('Health-tech and diagnostics', 'Explaining tests, apps and digital health tools in plain language.'),
-    ('Wellness and nutrition', 'Evidence-based wellness, nutrition and lifestyle products.'),
+    ('Wellness and nutrition', 'Supplements, gut health, nutrition and lifestyle products, with claims checked against the label.'),
     ('Agencies and PR teams', 'Doctor-led voices for healthcare communication and media campaigns.'),
     ('Public health and NGOs', 'Myth-busting, awareness days and community health education.'),
     ('Colleges and corporates', 'Talks and workshops on women\'s health and everyday wellbeing.'),
@@ -81,7 +81,7 @@ FAQ = [
     ('Does Dr. Athmika accept every partnership?', 'No. Each enquiry is checked for fit with her audience, the evidence behind the product, and the professional and advertising rules that apply to doctors. She declines work that does not meet those standards.'),
     ('Which countries do you work with?', 'Enquiries are welcome from organisations in India, the UAE and the wider Gulf. Dr. Athmika is based in Kannur, Kerala. For campaigns aimed at the UAE, the required permits and approvals are confirmed before any content is produced.'),
     ('Is paid content disclosed?', 'Yes. Every paid partnership is labelled clearly at the start of the content, in line with ASCI guidelines in India and the rules of the platform.'),
-    ('Can she promote medicines or treatments?', 'No. She does not endorse prescription medicines, drugs or medical devices, and she does not promise treatment outcomes.'),
+    ('Can she promote medicines or treatments?', 'No. She does not endorse prescription medicines or medical devices, and she does not promise treatment outcomes. Over-the-counter wellness products and supplements are considered case by case, with claims checked against the label.'),
     ('What are the rates?', 'Rates depend on the format, the number of deliverables and usage rights. They are shared after the brief is reviewed.'),
     ('How soon will we hear back?', 'The team aims to reply to complete enquiries within a few working days.'),
 ]
@@ -242,7 +242,7 @@ legal('/editorial-policy/', 'Editorial Policy | THEGLODOC by Dr. Athmika Prakash
 <h2>Sources</h2><p>Articles are based on recognised sources such as the World Health Organization, the Indian Council of Medical Research, the Ministry of Health and Family Welfare, national and international clinical guidelines, and peer-reviewed research. Sources are listed at the end of each article.</p>
 <h2>Accuracy and limits</h2><ul><li>Content explains health topics in general terms. It is not a diagnosis or a treatment plan for any individual.</li><li>Where evidence is limited or uncertain, the article says so.</li><li>Content does not promise results, and avoids sensational headlines.</li></ul>
 <h2>Review and updates</h2><p>Articles are reviewed at least once a year, and sooner when guidance changes. If you spot an error, email <a href="mailto:{EMAIL}">{EMAIL}</a> and it will be checked and corrected.</p>
-<h2>Paid partnerships</h2><p>Editorial content is never paid for. Paid partnerships are labelled clearly, follow the standards on the <a href="/brand-partnerships/">brand partnerships</a> page, and do not influence health articles. Dr. Athmika does not endorse prescription medicines, drugs or medical devices.</p>
+<h2>Paid partnerships</h2><p>Editorial content is never paid for. Paid partnerships are labelled clearly, follow the standards on the <a href="/brand-partnerships/">brand partnerships</a> page, and do not influence health articles. Dr. Athmika does not endorse prescription medicines or medical devices.</p>
 <h2>Use of artificial intelligence</h2><p>Tools may help with drafting or formatting, but every health statement is checked by Dr. Athmika against the sources before it is published.</p>''')
 
 legal('/medical-disclaimer/', 'Medical Disclaimer | THEGLODOC by Dr. Athmika Prakash',
