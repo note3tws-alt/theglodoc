@@ -8,7 +8,11 @@
   "youtubeHandle": "@The.glodoc",
   "youtubeUrl": "https://www.youtube.com/@The.glodoc",
   "basedIn": "Kannur, Kerala, India",
-  "qualifications": ["BHMS (Bachelor of Homoeopathic Medicine and Surgery)", "FMC (Fellowship in Medical Cosmetology), ILAMED", "Certified Consultant Medical Cosmetologist"],
+  "qualifications": [
+    "BHMS (Bachelor of Homoeopathic Medicine and Surgery)",
+    "FMC (Fellowship in Medical Cosmetology), ILAMED",
+    "Certified Consultant Medical Cosmetologist"
+  ],
   "registration": "",
   "contentLanguages": "",
   "consultations": "4,000+",
@@ -25,6 +29,8 @@
     "audienceAge": "",
     "audienceGender": ""
   },
-  "pastCollaborations": [],
+  "pastCollaborations": [
+    "Purplle (Dermdoc)"
+  ],
   "press": []
 }
