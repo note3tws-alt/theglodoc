@@ -21,6 +21,7 @@ Theme v2 (adopted 5 Dec 2026 at the client's request, layout inspired by drfathi
 - `site/config.js` editable values (`window.SITE`): instagramFollowers, consultations, email, URLs.
 
 ## Hosting / infra (no credentials here)
+GitHub auto-deploy: `netlify.toml` publishes the committed `site-seo/` folder with no build command, so after `python3 seo/build.py` commit `site-seo/` and push. Requires the Netlify project to be linked to note3tws-alt/theglodoc (Project configuration > Build & deploy > Link repository) and the production branch set.
 Netlify drag-and-drop deploy (zip with `index.html` at top level; team "drathmikaprakash", project theglodoc, also theglodoc.netlify.app). Netlify Forms: `partnership` (full form on /brand-partnerships/), `partnership-quick` (homepage) and `contact` (honeypot `bot-field`; `window.GLODOC_LIVE=true` is set in the built pages so forms post to "/").
 Domain theglodoc.in at Hostinger: A @ -> 75.2.60.5, CNAME www -> theglodoc.netlify.app, TXT google-site-verification (Search Console domain property `sc-domain:theglodoc.in`). Hostinger sent a domain email verification to theworldstoriez@gmail.com due 24 Nov 2026 - check it was completed.
 Claude in Chrome cannot operate app.netlify.com in Dr. Athmika's profile ("Blocked"), so deploys are manual.
