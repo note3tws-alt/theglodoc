@@ -94,8 +94,7 @@ _bvh = (DATA.get('brandVideos') or [])[:2]
 _split_media = ('<div class="split-media">' + ''.join(f'<a href="/brand-partnerships/#brand-videos" aria-label="Watch the {html.escape(b["brand"])} brand video"><img src="/videos/brand/{b["slug"]}.jpg" alt="Brand video for {html.escape(b["brand"])}: {html.escape(b["title"])}" width="360" height="640" loading="lazy" decoding="async"></a>' for b in _bvh) + '</div>') if len(_bvh) == 2 else (
     '<div class="split-media">' + pic('video-' + _v[2][2], 'Video thumbnail: ' + _v[2][1], 300, 464) + pic('video-' + _v[3][2], 'Video thumbnail: ' + _v[3][1], 300, 464) + '</div>')
 _past = DATA.get('pastCollaborations') or []
-brands = ('<section class="chips" aria-label="Brands she has worked with"><div class="wrap" style="padding-block:24px 0"><p class="eyebrow" style="text-align:center;margin-bottom:14px">Brands she has worked with</p><ul class="brands">'
-          + ''.join(f'<li>{brand_logo(x)}<span>{html.escape(x)}</span></li>' for x in _past) + '</ul></div></section>') if _past else ''
+brands = ('<section class="chips" aria-label="Brands she has worked with"><div class="wrap" style="padding-block:24px 0"><p class="eyebrow" style="text-align:center;margin-bottom:14px">Brands she has worked with</p>' + brand_marquee(_past) + '</div></section>') if _past else ''
 partner = f'''<section class="tint" id="partnerships">
   <div class="wrap">
     <div class="split">

@@ -64,6 +64,10 @@ def brand_logo(name, h=28):
         if os.path.exists(f):
             return f'<img class="blogo" src="/images/brands/{brand_slug(name)}.{ext}" alt="{html.escape(name.split('(')[0].strip())} logo" height="{h}" loading="lazy" decoding="async">'
     return ''
+def brand_marquee(names):
+    """Endless scrolling row of brand chips (two copies for a seamless loop; the copy is hidden from screen readers)."""
+    items = ''.join(f'<li>{brand_logo(x)}<span>{html.escape(x)}</span></li>' for x in names)
+    return f'<div class="marquee"><div class="marquee-track"><ul class="brands">{items}</ul><ul class="brands" aria-hidden="true">{items}</ul></div></div>'
 # config.js is generated from data/site.json so the site, media kit and PDF share one source
 _cfg = {k: DATA[k] for k in ['instagramHandle', 'instagramUrl', 'youtubeUrl', 'youtubeHandle', 'consultations', 'email', 'ga4Id']}
 _cfg.update({k: v for k, v in ST.items()})

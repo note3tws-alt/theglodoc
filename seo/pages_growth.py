@@ -116,7 +116,7 @@ t = [('Home', '/'), ('Brand partnerships', '/brand-partnerships/')]
 faq_html = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
 _past = DATA.get('pastCollaborations') or []
 collab_block = ('<section class="tint"><div class="wrap tight"><div class="shead"><p class="eyebrow">Collaborations</p><h2>Brands she has <em>worked with.</em></h2></div>'
-                '<ul class="brands">' + ''.join(f'<li>{brand_logo(x)}<span>{html.escape(x)}</span></li>' for x in _past) + '</ul></div></section>') if _past else ''
+                + brand_marquee(_past) + '</div></section>') if _past else ''
 _bv = DATA.get('brandVideos') or []
 def brand_video_cards():
     return ''.join(f'<figure class="bvid"><video controls playsinline preload="none" poster="/videos/brand/{v["slug"]}.jpg" width="480" height="852"><source src="/videos/brand/{v["slug"]}.mp4" type="video/mp4"></video>'
