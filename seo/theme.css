@@ -210,3 +210,7 @@ footer .logo svg circle{fill:#fff}footer .logo svg path{fill:var(--dark)}
 .split-media a{display:block}
 .split-media a:nth-child(2) img{margin-top:40px;height:calc(100% - 40px)}
 @media (max-width:560px){.bvids{grid-auto-columns:70%}}
+.brands li{display:inline-flex;align-items:center;gap:10px}
+.blogo{display:block;height:28px;width:auto;max-width:120px;object-fit:contain}
+.bvid .bname{display:flex;align-items:center;gap:8px}
+.bvid .blogo{height:22px;max-width:90px}
