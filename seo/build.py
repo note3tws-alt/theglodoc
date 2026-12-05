@@ -62,7 +62,7 @@ def brand_logo(name, h=28):
     for ext in ('svg', 'png', 'webp'):
         f = f'brand-logos/{brand_slug(name)}.{ext}'
         if os.path.exists(f):
-            return f'<img class="blogo" src="/images/brands/{brand_slug(name)}.{ext}" alt="" height="{h}" loading="lazy" decoding="async">'
+            return f'<img class="blogo" src="/images/brands/{brand_slug(name)}.{ext}" alt="{html.escape(name.split('(')[0].strip())} logo" height="{h}" loading="lazy" decoding="async">'
     return ''
 # config.js is generated from data/site.json so the site, media kit and PDF share one source
 _cfg = {k: DATA[k] for k in ['instagramHandle', 'instagramUrl', 'youtubeUrl', 'youtubeHandle', 'consultations', 'email', 'ga4Id']}
