@@ -53,6 +53,7 @@ d.text((70, 500), "Women's health · Gut health · Skin and hair", font=ImageFon
 bg.save(f'{OUT}/images/og-dr-athmika-prakash-theglodoc.jpg', quality=85, optimize=True)
 for f in ['favicon.svg', 'favicon.png', 'apple-touch-icon.png']:
     shutil.copy('icons/' + f, f'{OUT}/{f}')
+if os.path.isdir('brand-videos'): shutil.copytree('brand-videos', OUT + '/videos/brand', dirs_exist_ok=True)
 # config.js is generated from data/site.json so the site, media kit and PDF share one source
 _cfg = {k: DATA[k] for k in ['instagramHandle', 'instagramUrl', 'youtubeUrl', 'youtubeHandle', 'consultations', 'email', 'ga4Id']}
 _cfg.update({k: v for k, v in ST.items()})
@@ -139,6 +140,7 @@ open(f'{OUT}/styles.css', 'w', encoding='utf-8').write(css)
 
 js = re.search(r'<script>\n\(function\(\)\{\n  var S=window\.SITE.*?</script>', src, re.S).group(0)[len('<script>\n'):-len('</script>')]
 js += """
+document.addEventListener("play",function(e){if(e.target.tagName!=="VIDEO")return;document.querySelectorAll("video").forEach(function(v){if(v!==e.target)v.pause();});},true);
 /* Analytics: GA4 loads only when data/site.json has a ga4Id. Events are pushed to dataLayer either way. */
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}

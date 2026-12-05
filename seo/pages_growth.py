@@ -117,6 +117,13 @@ faq_html = ''.join(f'<details class="faq"><summary>{q}</summary><p>{a}</p></deta
 _past = DATA.get('pastCollaborations') or []
 collab_block = ('<section class="tint"><div class="wrap tight"><div class="shead"><p class="eyebrow">Collaborations</p><h2>Brands she has <em>worked with.</em></h2></div>'
                 '<ul class="brands">' + ''.join(f'<li>{html.escape(x)}</li>' for x in _past) + '</ul></div></section>') if _past else ''
+_bv = DATA.get('brandVideos') or []
+def brand_video_cards():
+    return ''.join(f'<figure class="bvid"><video controls playsinline preload="none" poster="/videos/brand/{v["slug"]}.jpg" width="480" height="852"><source src="/videos/brand/{v["slug"]}.mp4" type="video/mp4"></video>'
+                   f'<figcaption><span class="paid">Paid partnership</span><strong>{html.escape(v["brand"])}</strong><span>{html.escape(v["title"])}</span></figcaption></figure>' for v in _bv)
+bv_block = ('<section id="brand-videos"><div class="wrap tight"><div class="shead"><p class="eyebrow">Recent brand work</p><h2>Brand videos <em>she has made.</em></h2>'
+            '<p class="lede">Doctor-explained product videos from recent paid collaborations, each labelled as a paid partnership.</p></div>'
+            f'<div class="bvids">{brand_video_cards()}</div></div></section>') if _bv else ''
 bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <p class="lede">{POSITIONING}</p>
 <ul class="fact-list" style="max-width:none">{stat_items()}</ul>
@@ -124,6 +131,7 @@ bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <div class="row"><a class="btn" href="#enquiry">Send a partnership enquiry</a><a class="link" href="/media-kit/">View the media kit</a></div>
 </div></div></section>
 {collab_block}
+{bv_block}
 <section{' class="tint"' if not _past else ''}><div class="wrap tight"><h2 style="margin-bottom:28px">Brands and organisations she works with</h2>
 <div class="cards">{''.join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in AUDIENCES)}</div></div></section>
 <section><div class="wrap tight"><div class="prose">

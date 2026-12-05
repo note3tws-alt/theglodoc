@@ -90,13 +90,16 @@ videos = f'''<section id="videos">
 </section>'''
 
 _v = VIDEOS
+_bvh = (DATA.get('brandVideos') or [])[:2]
+_split_media = ('<div class="split-media">' + ''.join(f'<a href="/brand-partnerships/#brand-videos" aria-label="Watch the {html.escape(b["brand"])} brand video"><img src="/videos/brand/{b["slug"]}.jpg" alt="Brand video for {html.escape(b["brand"])}: {html.escape(b["title"])}" width="360" height="640" loading="lazy" decoding="async"></a>' for b in _bvh) + '</div>') if len(_bvh) == 2 else (
+    '<div class="split-media">' + pic('video-' + _v[2][2], 'Video thumbnail: ' + _v[2][1], 300, 464) + pic('video-' + _v[3][2], 'Video thumbnail: ' + _v[3][1], 300, 464) + '</div>')
 _past = DATA.get('pastCollaborations') or []
 brands = ('<section class="chips" aria-label="Brands she has worked with"><div class="wrap" style="padding-block:24px 0"><p class="eyebrow" style="text-align:center;margin-bottom:14px">Brands she has worked with</p><ul class="brands">'
           + ''.join(f'<li>{html.escape(x)}</li>' for x in _past) + '</ul></div></section>') if _past else ''
 partner = f'''<section class="tint" id="partnerships">
   <div class="wrap">
     <div class="split">
-      <div class="split-media">{pic('video-' + _v[2][2], 'Video thumbnail: ' + _v[2][1], 300, 464)}{pic('video-' + _v[3][2], 'Video thumbnail: ' + _v[3][1], 300, 464)}</div>
+      {_split_media}
       <div class="dark-card">
         <p class="eyebrow">Partnerships</p>
         <h2>Partner with <em>THEGLODOC.</em></h2>
