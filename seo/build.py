@@ -139,6 +139,14 @@ open(f'{OUT}/styles.css', 'w', encoding='utf-8').write(css)
 
 js = re.search(r'<script>\n\(function\(\)\{\n  var S=window\.SITE.*?</script>', src, re.S).group(0)[len('<script>\n'):-len('</script>')]
 js += """
+/* Live Instagram follower count from the Netlify function; keeps the data/site.json value if it fails. */
+(function(){
+  var els=document.querySelectorAll('[data-site="instagramFollowers"]');
+  if(!els.length||!window.fetch||location.protocol==="file:")return;
+  fetch("/api/instagram-followers").then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(d&&d.display)els.forEach(function(el){el.textContent=d.display;});
+  }).catch(function(){});
+})();
 /* Analytics: GA4 loads only when data/site.json has a ga4Id. Events are pushed to dataLayer either way. */
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
