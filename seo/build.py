@@ -58,8 +58,18 @@ for f in ['theglodoc-logo.png', 'theglodoc-logo-white.png', 'theglodoc-mark-512.
 # Versioned copies: images are cached for 30 days, so a new file name makes browsers fetch the new logo.
 shutil.copy('icons/theglodoc-logo.png', f'{OUT}/images/theglodoc-logo-v2.png')
 shutil.copy('icons/theglodoc-logo-white.png', f'{OUT}/images/theglodoc-logo-white-v2.png')
+from PIL import Image as _Img
+def _webp(src, dst):
+    _Img.open(src).save(dst, 'WEBP', quality=90, method=6)
+_webp('icons/theglodoc-logo.png', f'{OUT}/images/theglodoc-logo-v2.webp')
+_webp('icons/theglodoc-logo-white.png', f'{OUT}/images/theglodoc-logo-white-v2.webp')
+# Self-hosted fonts (SIL Open Font License): no extra connection to Google before text can render.
+shutil.copytree('fonts', OUT + '/fonts', dirs_exist_ok=True)
 if os.path.isdir('brand-videos'): shutil.copytree('brand-videos', OUT + '/videos/brand', dirs_exist_ok=True)
-if os.path.isdir('brand-logos'): shutil.copytree('brand-logos', OUT + '/images/brands', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.gitkeep'))
+if os.path.isdir('brand-logos'):
+    shutil.copytree('brand-logos', OUT + '/images/brands', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.gitkeep'))
+    for _f in os.listdir('brand-logos'):
+        if _f.endswith('.png'): _webp('brand-logos/' + _f, f'{OUT}/images/brands/{_f[:-4]}.webp')
 def brand_slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower().split('(')[0]).strip('-')
 def brand_logo(name, h=28):
@@ -67,6 +77,7 @@ def brand_logo(name, h=28):
     for ext in ('svg', 'png', 'webp'):
         f = f'brand-logos/{brand_slug(name)}.{ext}'
         if os.path.exists(f):
+            if ext == 'png': ext = 'webp'  # build writes a smaller WebP copy of each PNG
             return f'<img class="blogo" src="/images/brands/{brand_slug(name)}.{ext}" alt="{html.escape(name.split('(')[0].strip())} logo" height="{h}" loading="lazy" decoding="async">'
     return ''
 def brand_marquee(names):
@@ -203,12 +214,12 @@ NAV = [('/about/', 'About'), ('/consultations/', 'Consultations'), ('/health-edu
        ('/videos/', 'Videos'), ('/brand-partnerships/', 'Partnerships'), ('/media-kit/', 'Media kit'), ('/contact/', 'Contact')]
 def header():
     links = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-v2.png" alt="THEGLODOC" width="139" height="40"></a>'
+    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-v2.webp" alt="THEGLODOC" width="139" height="40"></a>'
             f'<nav class="nav" aria-label="Main">{links}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a></nav>'
             f'<details class="menu"><summary aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="Mobile">{links}<a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a></nav></details>'
             f'</div></div>')
 FOOT = f'''<footer><div class="wrap">
-<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white-v2.png" alt="THEGLODOC" width="139" height="40" loading="lazy"></a>
+<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white-v2.webp" alt="THEGLODOC" width="139" height="40" loading="lazy"></a>
 <p>Health education by Dr. Athmika Prakash.</p>
 <p class="foot-email">Email <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a></p>
 <p class="foot-email">YouTube <a class="link" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener"><span data-site="youtubeHandle">@The.glodoc</span></a></p>
@@ -277,10 +288,9 @@ def head(title, desc, path, extra_ld, og_type='website', preload=''):
 <meta name="twitter:title" content="{html.escape(title, quote=True)}">
 <meta name="twitter:description" content="{html.escape(desc, quote=True)}">
 <meta name="twitter:image" content="{OG_IMG}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-latin-var.woff2" crossorigin>
+<style>@font-face{{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/manrope-latin-var.woff2) format('woff2')}}@font-face{{font-family:'Playfair Display';font-style:italic;font-weight:400 500;font-display:swap;src:url(/fonts/playfair-display-italic-latin-var.woff2) format('woff2')}}</style>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,400;1,500&display=swap">
 {preload}<script type="application/ld+json">{json.dumps(graph, ensure_ascii=False, separators=(',', ':'))}</script>
 <script>window.GLODOC_LIVE=true</script>
 </head>

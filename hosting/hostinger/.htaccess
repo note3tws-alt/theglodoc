@@ -27,7 +27,19 @@ RewriteRule ^mediakit/?$ /media-kit/ [R=301,L]
   <FilesMatch "\.(png|jpe?g|webp|avif|svg|ico|mp4)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
+  # CSS/JS are linked with a content hash (?v=...) and fonts never change: keep them for a year.
+  <FilesMatch "\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Pages: always check for a newer version (a quick 304 when nothing changed), so updates show at once.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
   <FilesMatch "\.pdf$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
 </IfModule>
