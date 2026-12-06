@@ -1,0 +1,28 @@
+# Publishes the built site (site-seo/ + hosting/hostinger/) to the `hostinger` branch on every push to main.
+# Hostinger hPanel > Advanced > Git deploys that branch into public_html, with auto deployment via webhook.
+name: Publish Hostinger branch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and push
+        run: |
+          set -e
+          rm -rf /tmp/out && mkdir /tmp/out
+          cp -a site-seo/. /tmp/out/
+          cp -a hosting/hostinger/. /tmp/out/
+          rm -f /tmp/out/_headers /tmp/out/_redirects
+          cd /tmp/out
+          git init -q -b hostinger
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Hostinger build from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" hostinger
