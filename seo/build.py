@@ -588,6 +588,18 @@ print('media kit PDF:', r.stdout.strip() or r.stderr.strip())
 assert os.path.exists(OUT + '/media-kit/theglodoc-media-kit.pdf'), 'PDF not generated; needs node + playwright'
 open(OUT + '/_headers', 'a').write('/media-kit/*.pdf\n  Cache-Control: public, max-age=86400\n')
 
+# ================= cache busting =================
+# Hostinger caches CSS/JS for a week, so each page links them with a content hash (?v=...);
+# a changed file gets a new URL and phones load it straight away.
+import hashlib
+_ver = {a: hashlib.md5(open(f'{OUT}/{a}', 'rb').read()).hexdigest()[:10] for a in ['styles.css', 'app.js', 'config.js']}
+for _dp, _dn, _fn in os.walk(OUT):
+    for _f in _fn:
+        if _f.endswith('.html'):
+            _p = os.path.join(_dp, _f); _h = open(_p, encoding='utf-8').read()
+            for a, v in _ver.items():
+                _h = _h.replace(f'"/{a}"', f'"/{a}?v={v}"')
+            open(_p, 'w', encoding='utf-8').write(_h)
 # ================= zip =================
 if os.path.exists('deploy-packages/glodoc-seo-deploy.zip'): os.remove('deploy-packages/glodoc-seo-deploy.zip')
 with zipfile.ZipFile('deploy-packages/glodoc-seo-deploy.zip', 'w', zipfile.ZIP_DEFLATED) as z:
