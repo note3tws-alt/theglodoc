@@ -101,7 +101,7 @@ partner = f'''<section class="tint" id="partnerships">
       <div class="dark-card">
         <p class="eyebrow">Partnerships</p>
         <h2>Partner with <em>THEGLODOC.</em></h2>
-        <p>Paid collaborations for skincare, haircare, wellness and healthcare brands and agencies. Every partnership is reviewed and disclosed.</p>
+        <p>Paid collaborations for skincare, haircare, wellness and healthcare brands and agencies in Mumbai, Delhi NCR, Bengaluru and across India. Every partnership is reviewed and disclosed.</p>
         <ul class="ticks"><li>Doctor-explained skincare and haircare product Reels</li><li>Health awareness campaigns and education series</li><li>Talks, podcasts and interviews</li></ul>
         <div class="cta-row"><a class="btn light" href="/brand-partnerships/">Brand partnerships {ARR}</a><a class="btn line-light" href="/media-kit/">View the media kit</a></div>
       </div>

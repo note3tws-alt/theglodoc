@@ -75,7 +75,11 @@ AUDIENCES = [
     ('Public health and NGOs', 'Myth-busting, awareness days and community health education.'),
     ('Colleges and corporates', 'Talks and workshops on women\'s health and everyday wellbeing.'),
 ]
+METROS = ['Mumbai', 'Delhi NCR', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Ahmedabad']
+METRO_TXT = ', '.join(METROS[:-1]) + ' and ' + METROS[-1]
 FAQ = [
+    ('We are a brand in Mumbai, Delhi NCR or Bengaluru. Can we work with Dr. Athmika?', f'Yes. Brands and agencies in {METRO_TXT}, and anywhere else in India, can collaborate with her remotely. Briefs, scripts, approvals and contracts are handled by email and video call, and the finished content is delivered ready to post.'),
+    ('Can she travel for shoots, launches or events?', 'In-person shoots, product launches, panels and events in other cities are discussed case by case. Mention the city and dates in your enquiry.'),
     ('Do you collaborate with skincare and haircare brands?', 'Yes. Product education for skincare, sunscreen, haircare and personal care brands is one of the main formats. Dr. Athmika explains what the product does, the key ingredients, who it suits and how to use it, and the post is labelled as a paid partnership.'),
     ('Can we use the content in our ads or on our marketplace listings?', 'Usage rights, ad whitelisting and reposting are agreed per campaign and priced with the brief.'),
     ('Does Dr. Athmika accept every partnership?', 'No. Each enquiry is checked for fit with her audience, the evidence behind the product, and the professional and advertising rules that apply to doctors. She declines work that does not meet those standards.'),
@@ -132,7 +136,16 @@ bp_body = f'''<section><div class="wrap tight"><div class="prose">
 </div></div></section>
 {collab_block}
 {bv_block}
-<section{' class="tint"' if not _past else ''}><div class="wrap tight"><h2 style="margin-bottom:28px">Brands and organisations she works with</h2>
+<section class="tint" id="india"><div class="wrap tight"><div class="shead"><p class="eyebrow">Across India</p><h2>For brands in <em>India's metro cities.</em></h2>
+<p class="lede">Based in Kannur, Kerala, Dr. Athmika works with skincare, haircare, wellness and healthcare brands and agencies across India. Teams in these cities can brief her remotely, with no travel needed.</p></div>
+<ul class="chips-list">{''.join(f'<li>{c}</li>' for c in METROS)}</ul>
+<div class="cards">
+<div class="card"><h3>Remote by default</h3><p>Briefs, scripts and approvals happen by email and video call. She creates the content and delivers it ready to post.</p></div>
+<div class="card"><h3>Agency friendly</h3><p>Influencer marketing and PR agencies can book her for multi-creator campaigns, with usage rights and timelines agreed up front.</p></div>
+<div class="card"><h3>Events in person</h3><p>Launches, panels and talks in other cities are considered case by case. Share the city and dates in the form below.</p></div>
+</div>
+<p style="margin-top:28px;text-align:center"><a class="btn" href="#enquiry">Send a partnership enquiry</a></p></div></section>
+<section><div class="wrap tight"><h2 style="margin-bottom:28px">Brands and organisations she works with</h2>
 <div class="cards">{''.join(f'<div class="card"><h3>{a}</h3><p>{b}</p></div>' for a, b in AUDIENCES)}</div></div></section>
 <section><div class="wrap tight"><div class="prose">
 <h2>Ways to collaborate</h2>
@@ -150,12 +163,12 @@ bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <p class="lede">Share the brief and the team will reply by email. Prefer email? Write to <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a>.</p>
 <p class="small">Patients: please use the <a class="link" href="/contact/">contact page</a> for consultation enquiries.</p></div>
 {partnership_form()}</div></section>'''
-write('/brand-partnerships/', 'Skincare & Health Brand Collaborations | Dr. Athmika',
-      'Collaborate with Dr. Athmika Prakash, a doctor-creator from Kerala, on paid skincare, haircare and wellness Reels and health campaigns in India and the UAE.',
-      page_hero('Brand collaborations with Dr. Athmika', 'Doctor-explained product Reels and health campaigns for skincare, haircare, wellness and healthcare brands in India, the UAE and the Gulf.', t),
+write('/brand-partnerships/', 'Doctor Influencer for Brand Collaborations | Dr. Athmika',
+      'Hire Dr. Athmika Prakash, a doctor-creator, for skincare, haircare and wellness collaborations with brands in Mumbai, Delhi, Bengaluru and across India.',
+      page_hero('Brand collaborations with Dr. Athmika', 'Doctor-explained product Reels and health campaigns for skincare, haircare, wellness and healthcare brands in Mumbai, Delhi NCR, Bengaluru and across India, plus the UAE.', t),
       bp_body, t, extra=[{'@type': 'Service', '@id': ROOT + '/brand-partnerships/#service', 'name': 'Doctor-led brand collaborations and product education content',
        'serviceType': 'Influencer marketing and health education content', 'provider': {'@id': PERSON_ID},
-       'areaServed': [{'@type': 'Country', 'name': 'India'}, {'@type': 'Country', 'name': 'United Arab Emirates'}],
+       'areaServed': [{'@type': 'Country', 'name': 'India'}] + [{'@type': 'City', 'name': c.replace(' NCR', ''), 'containedInPlace': {'@type': 'Country', 'name': 'India'}} for c in METROS] + [{'@type': 'Country', 'name': 'United Arab Emirates'}],
        'audience': {'@type': 'BusinessAudience', 'audienceType': 'Skincare, haircare, personal care, wellness and healthcare brands and agencies'},
        'url': ROOT + '/brand-partnerships/'}])
 
@@ -175,6 +188,7 @@ mk_body = f'''<section><div class="wrap tight"><div class="prose">
 <li><strong>Name</strong><span>{html.escape(DATA["name"])}</span></li>
 <li><strong>Brand</strong><span>{html.escape(DATA["brand"])}</span></li>
 <li><strong>Based in</strong><span>{html.escape(DATA["basedIn"])}</span></li>
+<li><strong>Works with</strong><span>Brands and agencies across India, including {METRO_TXT}, plus the UAE (remote collaborations)</span></li>
 {lang_row}
 <li><strong>Platforms</strong><span><a href="{IG}" target="_blank" rel="noopener">Instagram {html.escape(DATA["instagramHandle"])}</a>, <a href="{YT}" target="_blank" rel="noopener">YouTube {html.escape(DATA["youtubeHandle"])}</a></span></li>
 </ul>
@@ -194,7 +208,7 @@ mk_body = f'''<section><div class="wrap tight"><div class="prose">
 <section class="tint"><div class="wrap tight"><div class="vids-head"><h2>Content samples</h2><a class="link" href="/videos/">All videos</a></div><div class="vids grid">{vid_cards()}</div></div></section>
 {cta_band('Planning a health campaign?', '/brand-partnerships/#enquiry', 'Send an enquiry')}'''
 write('/media-kit/', 'Media Kit: Dr. Athmika Prakash, Doctor Creator | THEGLODOC',
-      'Media kit for Dr. Athmika Prakash (THEGLODOC): profile, qualifications, reach, content pillars and collaboration formats for health brands. Download the PDF.',
+      'Media kit for Dr. Athmika Prakash (THEGLODOC), doctor-creator for skincare, wellness and health brands in Mumbai, Delhi, Bengaluru and across India. PDF.',
       page_hero('Media kit', 'Dr. Athmika Prakash, doctor and health educator. THEGLODOC on Instagram and YouTube.', t), mk_body, t)
 
 # printable media kit (rendered to PDF by seo/pdf.js; not deployed as a page)
@@ -217,7 +231,7 @@ p,li{{font-size:10.5pt;line-height:1.5;margin:0 0 2mm}}ul{{margin:0;padding-left
 </style></head><body>
 <section class="pg cover"><div><p class="ey">THEGLODOC · Media kit</p><h1>Dr. Athmika Prakash</h1>
 <p style="font-size:13pt">Doctor (BHMS, FMC) · Certified Consultant Medical Cosmetologist · Health educator</p>
-<p>{html.escape(DATA["basedIn"])}</p><p style="margin-top:8mm">{POSITIONING}</p></div>
+<p>{html.escape(DATA["basedIn"])}. Works with brands across India, including {METRO_TXT}.</p><p style="margin-top:8mm">{POSITIONING}</p></div>
 <img src="file://{here}/photos/portrait.jpg" alt=""></section>
 <section class="pg"><p class="ey">Reach and audience</p><h2>Reach</h2><div class="stats">{stat_print}</div>
 {('<p style="font-size:9pt;color:#5d685d">Figures as of ' + html.escape(DATA["statsAsOf"]) + ', from platform insights.</p>') if DATA.get('statsAsOf') else ''}
