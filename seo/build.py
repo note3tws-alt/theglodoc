@@ -55,6 +55,9 @@ for f in ['favicon.svg', 'favicon.png', 'apple-touch-icon.png']:
     shutil.copy('icons/' + f, f'{OUT}/{f}')
 for f in ['theglodoc-logo.png', 'theglodoc-logo-white.png', 'theglodoc-mark-512.png']:
     shutil.copy('icons/' + f, f'{OUT}/images/{f}')
+# Versioned copies: images are cached for 30 days, so a new file name makes browsers fetch the new logo.
+shutil.copy('icons/theglodoc-logo.png', f'{OUT}/images/theglodoc-logo-v2.png')
+shutil.copy('icons/theglodoc-logo-white.png', f'{OUT}/images/theglodoc-logo-white-v2.png')
 if os.path.isdir('brand-videos'): shutil.copytree('brand-videos', OUT + '/videos/brand', dirs_exist_ok=True)
 if os.path.isdir('brand-logos'): shutil.copytree('brand-logos', OUT + '/images/brands', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.gitkeep'))
 def brand_slug(name):
@@ -200,12 +203,12 @@ NAV = [('/about/', 'About'), ('/consultations/', 'Consultations'), ('/health-edu
        ('/videos/', 'Videos'), ('/brand-partnerships/', 'Partnerships'), ('/media-kit/', 'Media kit'), ('/contact/', 'Contact')]
 def header():
     links = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo.png" alt="THEGLODOC" width="139" height="40"></a>'
+    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-v2.png" alt="THEGLODOC" width="139" height="40"></a>'
             f'<nav class="nav" aria-label="Main">{links}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a></nav>'
-            f'<details class="menu"><summary>Menu</summary><nav aria-label="Mobile">{links}<a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a></nav></details>'
+            f'<details class="menu"><summary aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="Mobile">{links}<a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a></nav></details>'
             f'</div></div>')
 FOOT = f'''<footer><div class="wrap">
-<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white.png" alt="THEGLODOC" width="139" height="40" loading="lazy"></a>
+<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white-v2.png" alt="THEGLODOC" width="139" height="40" loading="lazy"></a>
 <p>Health education by Dr. Athmika Prakash.</p>
 <p class="foot-email">Email <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a></p>
 <p class="foot-email">YouTube <a class="link" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener"><span data-site="youtubeHandle">@The.glodoc</span></a></p>
