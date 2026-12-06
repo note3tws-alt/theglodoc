@@ -200,12 +200,12 @@ NAV = [('/about/', 'About'), ('/consultations/', 'Consultations'), ('/health-edu
        ('/videos/', 'Videos'), ('/brand-partnerships/', 'Partnerships'), ('/media-kit/', 'Media kit'), ('/contact/', 'Contact')]
 def header():
     links = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo.png" alt="THEGLODOC" width="172" height="40"></a>'
+    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo.png" alt="THEGLODOC" width="139" height="40"></a>'
             f'<nav class="nav" aria-label="Main">{links}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a></nav>'
             f'<details class="menu"><summary>Menu</summary><nav aria-label="Mobile">{links}<a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a></nav></details>'
             f'</div></div>')
 FOOT = f'''<footer><div class="wrap">
-<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white.png" alt="THEGLODOC" width="172" height="40" loading="lazy"></a>
+<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white.png" alt="THEGLODOC" width="139" height="40" loading="lazy"></a>
 <p>Health education by Dr. Athmika Prakash.</p>
 <p class="foot-email">Email <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a></p>
 <p class="foot-email">YouTube <a class="link" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener"><span data-site="youtubeHandle">@The.glodoc</span></a></p>
