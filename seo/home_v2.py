@@ -54,7 +54,6 @@ hero = f'''<header class="h2-hero" id="top">
     </div>
     <div class="hero-media">
       <div class="portrait">{pic('dr-athmika-prakash-portrait', 'Dr. Athmika Prakash, doctor and health educator, wearing a stethoscope', 980, 1280, lazy=False, sizes='(max-width:900px) 100vw, 520px', srcset640=True)}</div>
-      <div class="float-card">{ico('pin')}<div><strong>Online and offline consultations</strong><span>Kannur, Kerala</span></div></div>
     </div>
   </div>
 </header>'''
