@@ -78,7 +78,7 @@ AUDIENCES = [
 METROS = ['Mumbai', 'Delhi NCR', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Ahmedabad']
 METRO_TXT = ', '.join(METROS[:-1]) + ' and ' + METROS[-1]
 FAQ = [
-    ('We are a brand in Mumbai, Delhi NCR or Bengaluru. Can we work with Dr. Athmika?', f'Yes. Brands and agencies in {METRO_TXT}, and anywhere else in India, can collaborate with her remotely. Briefs, scripts, approvals and contracts are handled by email and video call, and the finished content is delivered ready to post.'),
+    ('We are a brand in Mumbai, Delhi NCR or Bengaluru. Can we work with Dr. Athmika?', f'Yes. Brands and agencies in {METRO_TXT}, and anywhere else in India, can collaborate with her remotely. Briefs, scripts, approvals and contracts are handled by email, and the finished content is delivered ready to post.'),
     ('Can she travel for shoots, launches or events?', 'In-person shoots, product launches, panels and events in other cities are discussed case by case. Mention the city and dates in your enquiry.'),
     ('Do you collaborate with skincare and haircare brands?', 'Yes. Product education for skincare, sunscreen, haircare and personal care brands is one of the main formats. Dr. Athmika explains what the product does, the key ingredients, who it suits and how to use it, and the post is labelled as a paid partnership.'),
     ('Can we use the content in our ads or on our marketplace listings?', 'Usage rights, ad whitelisting and reposting are agreed per campaign and priced with the brief.'),
@@ -140,7 +140,7 @@ bp_body = f'''<section><div class="wrap tight"><div class="prose">
 <p class="lede">Based in Kannur, Kerala, Dr. Athmika works with skincare, haircare, wellness and healthcare brands and agencies across India. Teams in these cities can brief her remotely, with no travel needed.</p></div>
 <ul class="chips-list">{''.join(f'<li>{c}</li>' for c in METROS)}</ul>
 <div class="cards">
-<div class="card"><h3>Remote by default</h3><p>Briefs, scripts and approvals happen by email and video call. She creates the content and delivers it ready to post.</p></div>
+<div class="card"><h3>Remote by default</h3><p>Briefs, scripts and approvals are handled by email. She creates the content and delivers it ready to post.</p></div>
 <div class="card"><h3>Agency friendly</h3><p>Influencer marketing and PR agencies can book her for multi-creator campaigns, with usage rights and timelines agreed up front.</p></div>
 <div class="card"><h3>Events in person</h3><p>Launches, panels and talks in other cities are considered case by case. Share the city and dates in the form below.</p></div>
 </div>
