@@ -53,6 +53,13 @@ d.text((70, 500), "Women's health · Gut health · Skin and hair", font=ImageFon
 bg.save(f'{OUT}/images/og-dr-athmika-prakash-theglodoc.jpg', quality=85, optimize=True)
 for f in ['favicon.svg', 'favicon.png', 'apple-touch-icon.png']:
     shutil.copy('icons/' + f, f'{OUT}/{f}')
+# favicon.ico at the root for browsers and Google that ask for it directly, plus versioned copies:
+# browsers keep favicons for a long time, so new names make laptops show the new icon.
+shutil.copy('icons/favicon.ico', f'{OUT}/favicon.ico')
+shutil.copy('icons/favicon.svg', f'{OUT}/favicon-v2.svg')
+shutil.copy('icons/favicon.png', f'{OUT}/favicon-v2.png')
+shutil.copy('icons/favicon-32.png', f'{OUT}/favicon-32-v2.png')
+shutil.copy('icons/apple-touch-icon.png', f'{OUT}/apple-touch-icon-v2.png')
 for f in ['theglodoc-logo.png', 'theglodoc-logo-white.png', 'theglodoc-mark-512.png']:
     shutil.copy('icons/' + f, f'{OUT}/images/{f}')
 # Versioned copies: images are cached for 30 days, so a new file name makes browsers fetch the new logo.
@@ -271,9 +278,11 @@ def head(title, desc, path, extra_ld, og_type='website', preload=''):
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#4a5c4b">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon-v2.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-v2.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <meta property="og:site_name" content="THEGLODOC">
 <meta property="og:locale" content="en_IN">
 <meta property="og:type" content="{og_type}">
