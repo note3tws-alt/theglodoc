@@ -225,6 +225,7 @@ strong{font-weight:600}
 .intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(48px,7vw,120px);align-items:center}
 .intro-media{position:relative;padding:0 14% 14% 0}
 .intro-media .main{aspect-ratio:4/5}
+.intro-media.solo{padding:0}
 .intro-media .sub{position:absolute;right:0;bottom:0;width:44%;aspect-ratio:4/5;border:8px solid var(--ivory);border-radius:var(--r-lg);box-shadow:var(--shadow)}
 .bg-cream .intro-media .sub{border-color:var(--cream)}
 .intro-media .cap{position:absolute;left:22px;top:22px;padding:8px 14px;border-radius:999px;background:rgba(248,244,236,.9);font-size:13px;font-weight:500}
@@ -576,6 +577,7 @@ a.card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:tr
   .brands img{height:26px}
   .intro-grid,.partner-grid,.faq-grid,.split,.enq-wrap,.page-hero .ph-grid,.profile{grid-template-columns:1fr}
   .intro-media{padding:0 12% 12% 0;max-width:520px}
+  .intro-media.solo{padding:0}
   .partner-copy,.enq-side{position:static}
   .topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 16px}
   .topic:nth-child(even){margin-top:56px}

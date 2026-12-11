@@ -50,7 +50,7 @@ make_img('photos/portrait.jpg', 'dr-athmika-prakash-portrait', [480, 720, 980])
 shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-980.webp', f'{OUT}/images/dr-athmika-prakash-portrait.webp')
 shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-480.webp', f'{OUT}/images/dr-athmika-prakash-portrait-640.webp')
 # stills from her own Reels (photos/stills/README.txt)
-for n in ['coat-smile', 'white-coat', 'skin-closeup', 'coat-explain', 'consult-smile', 'coat-curls']:
+for n in ['portrait-close', 'white-coat', 'skin-closeup', 'coat-explain', 'consult-smile', 'coat-curls']:
     make_img(f'photos/stills/{n}.jpg', 'dr-athmika-' + n, [360, 540, 720])
 
 VIDEOS = [  # YouTube Shorts: (id, title, slug, category key, category label)
@@ -351,9 +351,8 @@ _past = DATA.get('pastCollaborations') or []
 brandstrip = (f'<section class="brandstrip" aria-label="Brands Dr. Athmika has worked with"><div class="wrap"><p class="label">Selected brand collaborations</p>{brand_marquee(_past)}</div></section>') if _past else ''
 
 intro = f'''<section class="section" id="about"><div class="wrap intro-grid">
-<div class="intro-media" data-reveal>
-<div class="frame main">{picture('dr-athmika-coat-smile', 'Dr. Athmika Prakash in a white coat, smiling at the camera', '(max-width:860px) 80vw, 520px')}</div>
-<div class="frame sub">{picture('dr-athmika-white-coat', 'Dr. Athmika Prakash in a white coat, explaining skincare to camera', '(max-width:860px) 40vw, 240px')}</div>
+<div class="intro-media solo" data-reveal>
+<div class="frame main">{picture('dr-athmika-portrait-close', 'Dr. Athmika Prakash smiling, wearing a sage blazer and a stethoscope', '(max-width:860px) 80vw, 520px')}</div>
 </div>
 <div class="intro-copy" data-reveal style="--d:.1s">
 <p class="eyebrow">Meet Dr. Athmika</p>
@@ -446,8 +445,7 @@ about_hero = page_hero('The doctor behind <em>THEGLODOC.</em>',
     f'<div class="frame arch">{picture("dr-athmika-prakash-portrait", "Portrait of Dr. Athmika Prakash wearing a stethoscope", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
     f'<div class="ph-stats">{f"<span class=pill><b data-site=instagramFollowers>{esc(FOL)}</b> Instagram followers</span>" if FOL else ""}<span class="pill"><b>{esc(CONS)}</b> consultations</span><span class="pill"><b>BHMS · FMC</b></span></div>')
 about_body = f'''<section class="section"><div class="wrap split center">
-<div class="intro-media" data-reveal><div class="frame main">{picture('dr-athmika-coat-smile', 'Dr. Athmika Prakash in a white coat, smiling at the camera', '(max-width:860px) 80vw, 520px')}</div>
-<div class="frame sub">{picture('dr-athmika-white-coat', 'Dr. Athmika Prakash in a white coat during a video', '(max-width:860px) 40vw, 240px')}</div></div>
+<div class="intro-media solo" data-reveal><div class="frame main">{picture('dr-athmika-portrait-close', 'Dr. Athmika Prakash smiling, wearing a sage blazer and a stethoscope', '(max-width:860px) 80vw, 520px')}</div></div>
 <div class="stack" data-reveal style="--d:.1s"><p class="eyebrow">Her story</p><h2>Health advice you can <em>actually use.</em></h2>
 <p class="big serif" style="font-size:clamp(23px,2.1vw,29px);line-height:1.35;color:var(--charcoal)">She shares clear, everyday health education through short videos on Instagram and YouTube under the name THEGLODOC.</p>
 <p>Her work focuses on questions people ask every day: women's health, gut and general health, skin and hair, and what medical cosmetology procedures involve and who they suit.</p>
