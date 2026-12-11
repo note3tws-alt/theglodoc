@@ -1,5 +1,5 @@
 Stills of Dr. Athmika taken from her own Reels (the brand video uploads in the project), cropped to 4:5 above the subtitles.
-coat-smile.jpg     Coforest Reel, 0:55    (About section; replaced candid-smile 11 Dec 2026)
+portrait-close.jpg Close crop of photos/portrait.jpg (About section; real photo, not a video frame)
 skin-closeup.jpg   Coforest Reel, 1:05    (Skin and hair)
 white-coat.jpg     Coforest Reel, 0:31    (Medical cosmetology, About)
 coat-explain.jpg   Dermdoc Reel, 0:23     (Women's health; 720p source)
