@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const http=require('http');const fs=requi
 const root=path.resolve('site-seo');const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.mp4':'video/mp4'};
 const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});r.end(fs.readFileSync(f))});
 const [out='shots',scale='1',...want]=process.argv.slice(2);
-const pages=want.length?want:['/','/about/','/consultations/','/health-education/','/womens-health/','/videos/','/brand-partnerships/','/media-kit/','/contact/','/privacy-policy/'];
+const pages=want.length?want:['/','/about/','/health-education/','/womens-health/','/videos/','/brand-partnerships/','/media-kit/','/contact/','/privacy-policy/'];
 (async()=>{fs.mkdirSync(out,{recursive:true});await new Promise(r=>srv.listen(8098,r));const b=await chromium.launch();
 for(const [tag,vp] of [['desktop',{width:1440,height:900}],['phone',{width:390,height:844}]]){
  const c=await b.newContext({viewport:vp,deviceScaleFactor:+scale});

@@ -171,7 +171,7 @@ bp_body = f'''{f"""<section class="section tight"><div class="wrap">
 <div class="enq-side"><p class="eyebrow">Enquiry</p><h2>Send a <em>partnership enquiry.</em></h2>
 <p class="lede">Share the brief and the team will reply by email. Prefer email? Write to <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a>.</p>
 <div class="cta-row"><a class="btn btn-ghost" href="/media-kit/theglodoc-media-kit.pdf" download>Download the media kit (PDF)</a></div>
-<p class="small">Patients: please use the <a class="link" href="/contact/#patient">contact page</a> for consultation enquiries.</p></div>
+</div>
 {partnership_form()}</div></section>'''
 write('/brand-partnerships/', 'Doctor Influencer for Brand Collaborations | Dr. Athmika',
       'Hire Dr. Athmika Prakash, a doctor-creator, for skincare, haircare and wellness collaborations with brands in Mumbai, Delhi, Bengaluru and across India.',
@@ -358,8 +358,8 @@ legal('/privacy-policy/', 'Privacy Policy | THEGLODOC',
       'How theglodoc.in collects and uses the information you send through its enquiry forms, how analytics are used, and how to ask for your data to be deleted.',
       'Privacy <em>policy.</em>', 'What information this site collects and how it is used.', f'''
 <h2>What we collect</h2><ul><li><strong>Enquiry forms.</strong> When you send an enquiry, we receive what you enter, such as your name, email, organisation and message. Forms are sent by email through our hosting provider, Hostinger.</li><li><strong>Analytics.</strong> If analytics are enabled, Google Analytics collects anonymous usage data such as pages visited, device type and approximate location, using cookies.</li><li><strong>Email.</strong> If you email us, we receive your email address and message.</li></ul>
-<h2>How we use it</h2><p>Only to reply to your enquiry, to manage consultations and partnerships, and to understand how the site is used. We do not sell your information.</p>
-<h2>Health information</h2><p>Please do not send medical history, reports or other sensitive health information through the forms. If a consultation needs it, you will be told how to share it safely.</p>
+<h2>How we use it</h2><p>Only to reply to your enquiry, to manage partnerships, and to understand how the site is used. We do not sell your information.</p>
+<h2>Health information</h2><p>Please do not send medical history, reports or other sensitive health information through the forms.</p>
 <h2>How long we keep it</h2><p>Enquiries are kept for as long as needed to respond and for related records, and then deleted.</p>
 <h2>Your choices</h2><p>To see, correct or delete the information you sent us, email <a href="mailto:{EMAIL}">{EMAIL}</a>. You can block or delete cookies in your browser settings.</p>
 <h2>Contact</h2><p>{html.escape(DATA["name"])}, {html.escape(DATA["basedIn"])}. Email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>''')
@@ -370,6 +370,6 @@ legal('/terms/', 'Terms of Use | THEGLODOC',
 <h2>Using this site</h2><p>By using theglodoc.in you agree to these terms. If you do not agree, please do not use the site.</p>
 <h2>Health information</h2><p>Content is for general education only. Please read the <a href="/medical-disclaimer/">medical disclaimer</a>.</p>
 <h2>Content ownership</h2><p>Text, images and videos on this site belong to THEGLODOC unless stated otherwise. You may share links, but please do not copy or republish content without written permission.</p>
-<h2>Enquiries and partnerships</h2><p>Sending an enquiry does not create an agreement. Consultations and partnerships are confirmed separately in writing.</p>
+<h2>Enquiries and partnerships</h2><p>Sending an enquiry does not create an agreement. Partnerships are confirmed separately in writing.</p>
 <h2>Links to other sites</h2><p>This site links to Instagram, YouTube and other websites. We are not responsible for their content or privacy practices.</p>
 <h2>Changes</h2><p>These terms may be updated. The date at the top shows the latest version. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>''')
