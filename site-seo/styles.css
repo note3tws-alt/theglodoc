@@ -180,6 +180,7 @@ strong{font-weight:600}
 .js .hero .nm .l{opacity:0;transform:translateY(.32em);filter:blur(4px);animation:letter .9s var(--ease) forwards;animation-delay:calc(.35s + var(--c) * .05s)}
 @keyframes letter{to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.js .hero .nm .l{animation:none;opacity:1;transform:none;filter:none}}
+.hero-mk{margin:-6px 0 0;font-size:14px;color:var(--muted)}
 .cred-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:6px 0 0;padding:20px 0 0;border-top:1px solid var(--line);list-style:none}
 .cred-row li{display:flex;flex-direction:column;gap:2px;padding:0 28px 0 0;margin-right:28px;border-right:1px solid var(--line)}
 .cred-row li:last-child{border-right:0;margin-right:0;padding-right:0}
