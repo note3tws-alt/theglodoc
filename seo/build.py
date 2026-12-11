@@ -329,7 +329,7 @@ h_title = 'Dr. Athmika Prakash | Doctor & Health Educator | THEGLODOC'
 h_desc = "Dr. Athmika Prakash is a doctor, skincare and health educator in Kerala sharing clear advice on skin, hair and women's health, and partnering with brands."
 fol_li = f'<li><strong data-site="instagramFollowers">{esc(FOL)}</strong><span>Instagram followers</span></li>' if FOL else ''
 RING = ('<div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="rp" d="M60,60 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs>'
-        '<text><textPath href="#rp">Health · Wellness · You · Health · Wellness · You ·</textPath></text></svg>'
+        '<text><textPath href="#rp" textLength="296" lengthAdjust="spacing">Health · Wellness · You ·</textPath></text></svg>'
         '<img src="/images/theglodoc-mark-128.webp" alt="" width="44" height="44"></div>')
 hero = f'''<section class="hero" id="top"><div class="wrap hero-grid">
 <div class="hero-copy">
