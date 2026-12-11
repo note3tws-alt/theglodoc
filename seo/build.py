@@ -337,6 +337,7 @@ hero = f'''<section class="hero" id="top"><div class="wrap hero-grid">
 <h1><span class="line">Real health talk.</span> <span class="line">With <em class="nm">Dr. Athmika.</em></span></h1>
 <p class="lede">Clear, everyday health education on women's health, gut health, skin and hair, from a doctor and certified consultant medical cosmetologist in Kannur, Kerala.</p>
 <div class="cta-row"><a class="btn" href="/brand-partnerships/">Work With Dr. Athmika {ARR}</a><a class="btn btn-ghost" href="/health-education/">Explore Health Content</a></div>
+<p class="hero-mk">For brands: <a class="link" href="/media-kit/theglodoc-media-kit.pdf">download the media kit (PDF)</a></p>
 <ul class="cred-row">{fol_li}<li><strong class="bignum" data-site="consultations">{esc(CONS)}</strong><span>patient consultations</span></li><li><strong>BHMS · FMC</strong><span>Fellowship, ILAMED</span></li></ul>
 </div>
 <div class="hero-media">
@@ -411,15 +412,16 @@ for i, g in enumerate(GAL):
 ig_tiles = ''.join(f'<a class="ig-tile" href="{esc(g.get("url") or IG)}" target="_blank" rel="noopener" data-reveal style="--d:{i * .05:.2f}s">{picture(f"ig-{i + 1}", "Instagram Reel: " + g["caption"], "(max-width:560px) 33vw, 200px")}<span class="reel">{ico("reel")}</span><span class="cap">{esc(g["caption"])}</span></a>' for i, g in enumerate(GAL))
 instagram = f'''<section class="section bg-cream" id="instagram"><div class="wrap">
 <div class="ig-head"><div class="stack" style="gap:14px"><p class="eyebrow">On Instagram</p><p class="ig-handle"><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">@the.<em>glodoc</em></a></p></div>
-<div class="ig-meta">{f'<p class="count"><span data-site="instagramFollowers">{esc(FOL)}</span><small>followers on Instagram</small></p>' if FOL else ''}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram {ARR}</a></div></div>
+<div class="ig-meta">{f'<p class="count"><span data-site="instagramFollowers">{esc(FOL)}</span><small>followers on Instagram</small></p>' if FOL else ''}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram {ARR}</a><a class="tlink" href="/brand-partnerships/">Partner on a campaign {ARR}</a></div></div>
 <div class="ig-grid">{ig_tiles}</div>
 </div></section>''' if GAL else ''
 
-FAQS = [('Is the content on THEGLODOC medical advice?', 'No. The videos and pages are general health education. For a diagnosis or treatment, consult a doctor in person or book a consultation.'),
+FAQS = [('How can brands and hospitals work with her?', 'Use the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a> or the <a class="link" href="/media-kit/">media kit</a>. Every partnership is disclosed, and she does not endorse prescription medicines or medical devices.'),
+        ('What kinds of brands does she work with?', 'Skincare, haircare, wellness and healthcare brands. She does not endorse prescription medicines or medical devices, and over-the-counter supplements are considered case by case, with claims checked against the label. Past partners include Purplle (Dermdoc), Coforest, Wrrens, HK Vitals and Nutriwave.'),
+        ('Is the content on THEGLODOC medical advice?', 'No. The videos and pages are general health education. For a diagnosis or treatment, consult a doctor in person or book a consultation.'),
         ('Does Dr. Athmika offer consultations?', 'Yes, both online and offline. The <a class="link" href="/consultations/">consultations page</a> explains how they work.'),
         ('What are her qualifications?', 'BHMS (Bachelor of Homoeopathic Medicine and Surgery), a Fellowship in Medical Cosmetology (FMC) from ILAMED, and certification as a consultant medical cosmetologist.'),
-        ('What topics does she cover?', "Women's health, gut and everyday health, skin and hair, and medical cosmetology, with new videos on Instagram and YouTube."),
-        ('How can brands and hospitals work with her?', 'Use the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a> or the <a class="link" href="/media-kit/">media kit</a>. Every partnership is disclosed, and she does not endorse prescription medicines or medical devices.')]
+        ('What topics does she cover?', "Women's health, gut and everyday health, skin and hair, and medical cosmetology, with new videos on Instagram and YouTube.")]
 def faq_list(items):
     return '<div class="faq-list">' + ''.join(f'<details class="faq"><summary>{q}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>{a}</p></div></details>' for q, a in items) + '</div>'
 faq = f'''<section class="section" id="faq"><div class="wrap faq-grid">
@@ -434,7 +436,7 @@ W0 = IMG['dr-athmika-prakash-portrait'][2]
 preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{", ".join(f"/images/dr-athmika-prakash-portrait-{w}.webp {w}w" for w in W0)}" '
            'imagesizes="(max-width:860px) 92vw, 520px" fetchpriority="high">\n')
 home = (head(h_title, h_desc, '/', home_ld, preload=preload) + header('/') + '<main id="main">\n'
-        + '\n'.join([hero, brandstrip, intro, topics, videos, partner, consult, instagram, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
+        + '\n'.join([hero, brandstrip, partner, intro, topics, videos, instagram, consult, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
 open(OUT + '/index.html', 'w', encoding='utf-8').write(home)
 
 # ====================================================================== ABOUT
