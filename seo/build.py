@@ -143,11 +143,11 @@ def header(active=''):
             f'<header class="site-head"><div class="wrap">'
             f'<a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-v2.webp" alt="THEGLODOC" width="139" height="40"></a>'
             f'<nav class="nav-links" aria-label="Main">{links}</nav>'
-            f'<div class="nav-cta"><a class="btn btn-sm" href="/brand-partnerships/">Work with me</a>'
+            f'<div class="nav-cta"><a class="btn btn-sm" href="/brand-partnerships/">Paid Collabs</a>'
             f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav"><span class="mb-t">Menu</span><span class="bars" aria-hidden="true"><i></i><i></i></span></button></div>'
             f'</div></header>\n'
             f'<div class="mobile-nav" id="mobile-nav" aria-hidden="true" inert><nav aria-label="Mobile"><ul>{mlinks}</ul></nav>'
-            f'<div class="m-foot"><a class="btn" href="/brand-partnerships/#enquiry">Work with Dr. Athmika {ARR}</a>'
+            f'<div class="m-foot"><a class="btn" href="/brand-partnerships/#enquiry">Book a Paid Collab {ARR}</a>'
             f'<div class="m-social"><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a><a href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">YouTube</a><a href="mailto:{EMAIL}" data-site-mailto="email">Email</a></div></div></div>\n')
 
 FOOT = f'''<footer class="site-foot on-dark"><div class="wrap">
@@ -334,7 +334,7 @@ hero = f'''<section class="hero" id="top"><div class="wrap hero-grid">
 <p class="eyebrow">Doctor · Medical cosmetologist · Health educator</p>
 <h1><span class="line">Real health talk.</span> <span class="line">With <em class="nm">Dr. Athmika.</em></span></h1>
 <p class="lede">Clear, everyday health education on women's health, gut health, skin and hair, from a doctor and certified consultant medical cosmetologist in Kannur, Kerala.</p>
-<div class="cta-row"><a class="btn" href="/brand-partnerships/">Work With Dr. Athmika {ARR}</a><a class="btn btn-ghost" href="/health-education/">Explore Health Content</a></div>
+<div class="cta-row"><a class="btn" href="/brand-partnerships/#enquiry">Book a Paid Collab {ARR}</a><a class="btn btn-ghost" href="/health-education/">Explore Health Content</a></div>
 <p class="hero-mk">For brands: <a class="link" href="/media-kit/theglodoc-media-kit.pdf">download the media kit (PDF)</a></p>
 <ul class="cred-row">{fol_li}<li><strong class="bignum" data-site="consultations">{esc(CONS)}</strong><span>patient consultations</span></li><li><strong>BHMS · FMC</strong><span>Fellowship, ILAMED</span></li></ul>
 </div>
