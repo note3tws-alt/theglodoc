@@ -3,13 +3,16 @@
 Personal website + brand media kit for **Dr. Athmika Prakash** (doctor, certified consultant medical cosmetologist, health educator, creator; Kannur, Kerala). Client contact/owner: Abhishek Prakash (Dubai). Brand name is written THEGLODOC.
 Instagram @the.glodoc (https://www.instagram.com/the.glodoc/, 13.2K followers), YouTube @The.glodoc (https://www.youtube.com/@The.glodoc), email drathmika999@gmail.com, "4,000+ patient consultations", online + offline.
 
+## Site goal (11 Dec 2026)
+The website exists to win paid Instagram brand collaborations. Consultations were removed from the site on 11 Dec 2026 at the client's request (no /consultations/ page, no patient enquiry path; /consultations/ 301s to /). "4,000+ patient consultations" stays only as an experience credential. Do not add consultation offers back unless asked.
+
 ## Design rules (keep)
 Theme v3 "editorial" (11 Dec 2026, replaces v2): warm ivory `--ivory:#f8f4ec` page, cream `--cream:#efe7da`, soft sage `--sage:#a7b59c`, muted mint `--mint:#e2ebe1`, deep forest `--forest:#1f3a2c` (the only CTA colour), warm charcoal `--charcoal:#2a2724`, white. Fonts (self-hosted in `fonts/`): Cormorant Garamond for headlines, with an italic forest `<em>` accent word in h1/h2; DM Sans for body and UI. Sticky header that turns ivory/blurred on scroll, full-screen mobile menu, pill buttons, arch-framed portrait, hairline lists instead of boxes, forest feature sections, dark forest footer. All CSS is `seo/design.css`, all JS is `seo/app.js` (no other CSS/JS). Only the name "Dr. Athmika" animates (per-letter, once); consultations count 1 -> 4,000+; the brand logo strip scrolls slowly (pauses on hover, static for reduced motion); scroll reveals are gentle and off for reduced motion. On phones the home hero shows the photo first. No phone/WhatsApp. No "Doctor · Creator · Vlogger" line. Hero H1: "Real health talk. With Dr. Athmika." Instagram count is `13.2K+` (data/site.json, includes the +).
 Photos: only real photos of Dr. Athmika. `photos/portrait.jpg` is the one portrait; `photos/stills/` are stills from her own Reels (see its README). Replace a still with a real photo of the same name to upgrade it.
 
 ## Layout
 - `data/site.json` SINGLE SOURCE for every editable fact/statistic (followers, audience insights, languages, GA4 ID, collaborations, press). Empty values are hidden on the site and PDF, never shown as placeholders.
-- `seo/build.py`  CURRENT generator. Run from project root: `python3 seo/build.py` -> writes `site-seo/` (pages, responsive WebP images, `config.js`, media kit PDF, share image) and `deploy-packages/glodoc-seo-deploy.zip`. Reads `data/site.json`, `photos/`, `thumbs/`, `icons/`, `fonts/`, `brand-logos/`, `brand-videos/`. Needs Pillow, node + playwright (PDF and OG image via `seo/pdf.js`). Home, about, consultations, health education + 4 topic pages, videos, contact and 404 are defined here.
+- `seo/build.py`  CURRENT generator. Run from project root: `python3 seo/build.py` -> writes `site-seo/` (pages, responsive WebP images, `config.js`, media kit PDF, share image) and `deploy-packages/glodoc-seo-deploy.zip`. Reads `data/site.json`, `photos/`, `thumbs/`, `icons/`, `fonts/`, `brand-logos/`, `brand-videos/`. Needs Pillow, node + playwright (PDF and OG image via `seo/pdf.js`). Home, about, health education + 4 topic pages, videos, contact and 404 are defined here.
 - `seo/design.css` and `seo/app.js`: the design system and all behaviour (menu, reveals, FAQ accordion, YouTube/brand video lightbox, video filters, contact form picker, forms, GA4 events).
 - `seo/pages_growth.py` (exec'd by build.py): /brand-partnerships/, /media-kit/ (+ 4-page PDF), /editorial-policy/, /medical-disclaimer/, /privacy-policy/, /terms/. Partnership copy follows the compliance findings in `reports/SEO-Growth-Report.md` section 9.
 - `data/site.json` `instagramGallery`: the Instagram band on the homepage (image path, caption, optional Reel URL).
@@ -31,7 +34,7 @@ Claude in Chrome cannot operate app.netlify.com in Dr. Athmika's profile ("Block
 
 ## State (26 Nov 2026)
 - The 11-page SEO build is live (verified /about/ on 26 Nov). The growth pages (brand partnerships, media kit, trust pages) are built and tested but NOT deployed yet; deploy after the client reviews report section 9.
-- After deploy: re-submit https://theglodoc.in/sitemap.xml in Search Console and request indexing for /, /about/, /consultations/, /partnerships/.
+- After deploy: re-submit https://theglodoc.in/sitemap.xml in Search Console and request indexing for /, /about/, /brand-partnerships/, /media-kit/.
 - GA4 not set up (needs Measurement ID).
 
 ## Hard rules for health/YMYL content

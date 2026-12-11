@@ -6,7 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
  if(!fs.existsSync(f)){r.writeHead(404,{'content-type':'text/html'});return r.end(fs.readFileSync(path.join(root,'404.html')));}
  r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f));});
 (async()=>{await new Promise(r=>srv.listen(8099,r));
-const b=await chromium.launch();const pages=['/','/about/','/consultations/','/health-education/','/womens-health/','/gut-health/','/skin-and-hair/','/medical-cosmetology/','/videos/','/brand-partnerships/','/media-kit/','/contact/','/editorial-policy/','/medical-disclaimer/','/privacy-policy/','/terms/','/nope'];
+const b=await chromium.launch();const pages=['/','/about/','/health-education/','/womens-health/','/gut-health/','/skin-and-hair/','/medical-cosmetology/','/videos/','/brand-partnerships/','/media-kit/','/contact/','/editorial-policy/','/medical-disclaimer/','/privacy-policy/','/terms/','/nope'];
 const bad=[];const seen=new Set();
 for(const vp of [{width:1280,height:800},{width:820,height:1180},{width:390,height:800},{width:360,height:740}]){
  const ctx=await b.newContext({viewport:vp});
@@ -26,7 +26,7 @@ for(const vp of [{width:1280,height:800},{width:820,height:1180},{width:390,heig
 const ctx=await b.newContext();for(const l of seen){const r=await ctx.request.get('http://localhost:8099'+l);if(r.status()!==200)bad.push('link '+l+' '+r.status());}
 // form submission check (live flag) 
 const pg=await ctx.newPage();let posted=null;await pg.route('**/',r=>{if(r.request().method()==='POST'){posted=r.request().postData();r.fulfill({status:200,body:'ok'})}else r.continue()});
-await pg.goto('http://localhost:8099/contact/');await pg.fill('#c-name','Test');await pg.fill('#c-email','a@b.co');await pg.selectOption('#c-reason','A brand partnership');await pg.fill('#c-msg','hello');await pg.click('button[type=submit]');await pg.waitForTimeout(600);
+await pg.goto('http://localhost:8099/contact/#general');await pg.waitForTimeout(300);await pg.fill('#c-name','Test');await pg.fill('#c-email','a@b.co');await pg.selectOption('#c-reason','A brand partnership');await pg.fill('#c-msg','hello');await pg.click('button[type=submit]');await pg.waitForTimeout(600);
 console.log('form posted:',posted);console.log('status:',await pg.textContent('.enq-status'));
 // partnership form
 const pp=await ctx.newPage();let pposted=null;await pp.route('**/',r=>{if(r.request().method()==='POST'){pposted=r.request().postData();r.fulfill({status:200,body:'ok'})}else r.continue()});

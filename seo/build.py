@@ -132,7 +132,7 @@ ICONS = {
 }
 def ico(n): return f'<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">{ICONS[n]}</svg>'
 
-NAV = [('/about/', 'About'), ('/consultations/', 'Consultations'), ('/health-education/', 'Health Education'),
+NAV = [('/about/', 'About'), ('/health-education/', 'Health Education'),
        ('/videos/', 'Videos'), ('/brand-partnerships/', 'Partnerships'), ('/media-kit/', 'Media Kit'), ('/contact/', 'Contact')]
 
 def header(active=''):
@@ -156,7 +156,7 @@ FOOT = f'''<footer class="site-foot on-dark"><div class="wrap">
 <p class="big">Real health talk, <em>made clear.</em></p>
 <p>Health education by Dr. Athmika Prakash, doctor and certified consultant medical cosmetologist in Kannur, Kerala.</p></div>
 <div class="foot-cols">
-<div><h2>Explore</h2><ul><li><a href="/about/">About</a></li><li><a href="/consultations/">Consultations</a></li><li><a href="/health-education/">Health education</a></li><li><a href="/videos/">Videos</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+<div><h2>Explore</h2><ul><li><a href="/about/">About</a></li><li><a href="/health-education/">Health education</a></li><li><a href="/videos/">Videos</a></li><li><a href="/contact/">Contact</a></li></ul></div>
 <div><h2>Brands</h2><ul><li><a href="/brand-partnerships/">Brand partnerships</a></li><li><a href="/media-kit/">Media kit</a></li><li><a href="/brand-partnerships/#enquiry">Send a brief</a></li><li><a href="/editorial-policy/">Editorial policy</a></li></ul></div>
 <div><h2>Connect</h2><ul><li><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram <span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span></a></li><li><a href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">YouTube <span data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</span></a></li><li><a href="mailto:{EMAIL}" data-site-mailto="email">Email</a></li><li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/medical-disclaimer/">Medical disclaimer</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
 </div></div>
@@ -263,13 +263,11 @@ def write(path, title, desc, hero, body, trail, kind='WebPage', extra=None, og_t
     open(OUT + path + 'index.html', 'w', encoding='utf-8').write(out)
 
 def form(name, kind):
-    """kind: contact (consultation/general) or quick (short brand enquiry). Field names are kept from earlier versions."""
+    """kind: contact (general) or quick (short brand enquiry). Field names are kept from earlier versions."""
     if kind == 'contact':
         top = ('<div class="f full"><label for="c-reason">What is your enquiry about?</label><select id="c-reason" name="reason" required>'
-               '<option value="">Select one</option><option>A consultation (online or offline)</option><option>A brand partnership</option>'
-               '<option>Media or interview</option><option>Something else</option></select></div>'
-               '<div class="f full"><label for="c-mode">Preferred consultation <span>(if relevant)</span></label><select id="c-mode" name="consultation_mode">'
-               '<option value="">Not relevant</option><option>Online</option><option>Offline, in Kannur</option><option>Not sure yet</option></select></div>')
+               '<option value="">Select one</option><option>A brand partnership</option>'
+               '<option>Media or interview</option><option>Something else</option></select></div>')
         msg, ph, pid, btn = 'How can we help?', 'A line or two is enough. Please do not share detailed medical history or reports here.', 'c', 'Send message'
         ok = 'Thank you. Your message has been sent and the team will reply by email.'
         extra = ''
@@ -320,8 +318,8 @@ def cta_split():
     return f'''<section class="section tight"><div class="wrap final">
 <div class="cta-panel brand on-dark" data-reveal><div class="stack"><p class="kicker">For brands</p><h2>Have a campaign <em>in mind?</em></h2><p>Doctor-led product education, awareness campaigns and talks, reviewed for accuracy and always disclosed.</p></div>
 <div class="cta-row"><a class="btn btn-light" href="/brand-partnerships/#enquiry">Discuss a Partnership {ARR}</a><a class="tlink" href="/media-kit/">View Media Kit</a></div></div>
-<div class="cta-panel patient" data-reveal style="--d:.1s"><div class="stack"><p class="kicker">For patients</p><h2>Looking to consult with <em>Dr. Athmika?</em></h2><p>Online from wherever you are, or in person in Kannur, Kerala, by appointment.</p></div>
-<div class="cta-row"><a class="btn" href="/consultations/">Explore Consultations {ARR}</a><a class="tlink" href="/contact/#patient">Send an enquiry</a></div></div>
+<div class="cta-panel patient" data-reveal style="--d:.1s"><div class="stack"><p class="kicker">Media kit</p><h2>Want the <em>details first?</em></h2><p>Content formats, past brand work and how a collaboration runs, in one PDF.</p></div>
+<div class="cta-row"><a class="btn" href="/media-kit/theglodoc-media-kit.pdf">Download the Media Kit {ARR}</a><a class="tlink" href="/media-kit/">View online</a></div></div>
 </div></section>'''
 
 # ====================================================================== HOME
@@ -400,10 +398,6 @@ partner = f'''<section class="section bg-forest on-dark partner" id="partnership
 <div class="showcase">{''.join(work(b) for b in BV[:4])}</div>
 </div></section>'''
 
-consult = f'''<section class="section" id="consultations"><div class="wrap">
-<div class="shead-row"><div class="shead"><p class="eyebrow">Consultations</p><h2>Talk to Dr. Athmika, <em>your way.</em></h2><p class="lede">Online from wherever you are, or in person in Kannur, Kerala. Fees and availability are shared when you enquire.</p></div>
-<a class="btn" href="/consultations/">Explore Consultations {ARR}</a></div>
-</div></section>'''
 
 GAL = DATA.get('instagramGallery') or []
 for i, g in enumerate(GAL):
@@ -417,8 +411,7 @@ instagram = f'''<section class="section bg-cream" id="instagram"><div class="wra
 
 FAQS = [('How can brands and hospitals work with her?', 'Use the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a> or the <a class="link" href="/media-kit/">media kit</a>. Every partnership is disclosed, and she does not endorse prescription medicines or medical devices.'),
         ('What kinds of brands does she work with?', 'Skincare, haircare, wellness and healthcare brands. She does not endorse prescription medicines or medical devices, and over-the-counter supplements are considered case by case, with claims checked against the label. Past partners include Purplle (Dermdoc), Coforest, Wrrens, HK Vitals and Nutriwave.'),
-        ('Is the content on THEGLODOC medical advice?', 'No. The videos and pages are general health education. For a diagnosis or treatment, consult a doctor in person or book a consultation.'),
-        ('Does Dr. Athmika offer consultations?', 'Yes, both online and offline. The <a class="link" href="/consultations/">consultations page</a> explains how they work.'),
+        ('Is the content on THEGLODOC medical advice?', 'No. The videos and pages are general health education. For a diagnosis or treatment, please see a doctor in person.'),
         ('What are her qualifications?', 'BHMS (Bachelor of Homoeopathic Medicine and Surgery), a Fellowship in Medical Cosmetology (FMC) from ILAMED, and certification as a consultant medical cosmetologist.'),
         ('What topics does she cover?', "Women's health, gut and everyday health, skin and hair, and medical cosmetology, with new videos on Instagram and YouTube.")]
 def faq_list(items):
@@ -435,7 +428,7 @@ W0 = IMG['dr-athmika-prakash-portrait'][2]
 preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{", ".join(f"/images/dr-athmika-prakash-portrait-{w}.webp {w}w" for w in W0)}" '
            'imagesizes="(max-width:860px) 92vw, 520px" fetchpriority="high">\n')
 home = (head(h_title, h_desc, '/', home_ld, preload=preload) + header('/') + '<main id="main">\n'
-        + '\n'.join([hero, brandstrip, partner, intro, topics, videos, instagram, consult, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
+        + '\n'.join([hero, brandstrip, partner, intro, topics, videos, instagram, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
 open(OUT + '/index.html', 'w', encoding='utf-8').write(home)
 
 # ====================================================================== ABOUT
@@ -474,50 +467,6 @@ write('/about/', 'About Dr. Athmika Prakash | Doctor & Health Educator',
       'Dr. Athmika Prakash is a doctor, certified consultant medical cosmetologist and health educator in Kerala, sharing clear everyday health education as THEGLODOC.',
       about_hero, about_body, t, kind='ProfilePage')
 
-# ====================================================================== CONSULTATIONS
-t = [('Home', '/'), ('Consultations', '/consultations/')]
-c_hero = page_hero('Consultations with <em>Dr. Athmika.</em>', "Online and offline consultations for everyday health, women's health, skin and hair.", t, 'Consultations',
-    f'<div class="frame">{picture("dr-athmika-consult-smile", "Dr. Athmika Prakash in a white coat, smiling", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
-    f'<div class="cta-row"><a class="btn" href="/contact/#patient">Send an enquiry {ARR}</a><span class="pill"><b data-site="consultations">{esc(CONS)}</b> consultations completed</span></div>')
-c_body = f'''<section class="section tight"><div class="wrap">
-<div class="duo">
-<div class="cmode online" data-reveal><span class="glyph">{ico("screen")}</span><p class="kicker">Online consultation</p><h3>Consult from <em>wherever you are.</em></h3><p>Speak with Dr. Athmika remotely about a health, skin or hair concern. It suits questions that can be discussed and guided without a physical examination.</p></div>
-<div class="cmode offline" data-reveal style="--d:.1s"><span class="glyph">{ico("pin")}</span><p class="kicker">Offline consultation</p><h3>Meet in person <em>in Kannur.</em></h3><p>Meet Dr. Athmika in person in Kannur, Kerala, by appointment, when a concern needs to be examined. Details of where and when are shared when you enquire.</p></div>
-</div></div></section>
-<section class="section bg-white"><div class="wrap">
-<div class="shead"><p class="eyebrow">Online or offline?</p><h2>Which one <em>suits you.</em></h2></div>
-<table class="compare" data-reveal><thead><tr><th scope="col"><span class="sr-only">Detail</span></th><th scope="col">Online</th><th scope="col">Offline</th></tr></thead><tbody>
-<tr><th scope="row">Best for</th><td data-h="Online">Questions that can be guided without a physical examination</td><td data-h="Offline">Concerns that need to be examined in person</td></tr>
-<tr><th scope="row">Where</th><td data-h="Online">From wherever you are</td><td data-h="Offline">Kannur, Kerala, by appointment</td></tr>
-<tr><th scope="row">Booking</th><td data-h="Online">Enquire first; the team replies with availability</td><td data-h="Offline">Enquire first; the team replies with availability and location details</td></tr>
-<tr><th scope="row">Fees</th><td data-h="Online">Shared on enquiry</td><td data-h="Offline">Shared on enquiry</td></tr>
-<tr><th scope="row">Good to know</th><td data-h="Online">You may be asked to visit in person, or to see another specialist</td><td data-h="Offline">Location details are shared when you enquire</td></tr>
-</tbody></table>
-</div></section>
-<section class="section"><div class="wrap split">
-<div class="shead" data-reveal><p class="eyebrow">What you can discuss</p><h2>Everyday concerns, <em>taken seriously.</em></h2></div>
-<div class="cards" data-reveal style="--d:.1s">
-<div class="card"><span class="ix">{ico("gut")}</span><h3>Everyday health</h3><p>Everyday health questions and routine checks.</p></div>
-<div class="card"><span class="ix">{ico("women")}</span><h3>Women's health</h3><p>Periods, hormones, checkups and common concerns.</p></div>
-<div class="card"><span class="ix">{ico("skin")}</span><h3>Skin and hair</h3><p>Skin and hair concerns, and what to try first.</p></div>
-<div class="card"><span class="ix">{ico("spark")}</span><h3>Medical cosmetology</h3><p>What a procedure involves and whether it suits you.</p></div>
-</div></div></section>
-<section class="section bg-forest on-dark"><div class="wrap">
-<div class="shead"><p class="eyebrow">How to enquire</p><h2>Three simple <em>steps.</em></h2></div>
-<ol class="steps">
-<li><h3>Send an enquiry</h3><p>Use the <a class="link" href="/contact/#patient">contact form</a>, or message <a class="link" href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">@the.glodoc</a> on Instagram.</p></li>
-<li><h3>Tell us a little</h3><p>Say whether you prefer online or offline, and what you would like to discuss, in a line or two.</p></li>
-<li><h3>Hear back</h3><p>The team replies with availability and the next step. Fees are shared on enquiry.</p></li>
-</ol></div></section>
-<section class="section"><div class="wrap split">
-<div class="shead" data-reveal><p class="eyebrow">Please note</p><h2>Limits of <em>online consultation.</em></h2></div>
-<div class="stack" data-reveal style="--d:.1s"><ul class="ticks cross"><li>A video or phone call cannot replace a physical examination or tests. You may be asked to visit in person, or to see another specialist.</li><li>It is not for emergencies. If you have severe symptoms, go to the nearest hospital.</li><li>Please do not rely on videos or website content as personal medical advice.</li></ul>{DISC}
-<div class="cta-row"><a class="btn" href="/contact/#patient">Send an enquiry {ARR}</a><a class="tlink" href="mailto:{EMAIL}" data-site-mailto="email">Or email the team</a></div></div>
-</div></section>'''
-write('/consultations/', 'Online & Offline Consultation | Dr. Athmika Prakash',
-      'Consult Dr. Athmika Prakash, a doctor and certified consultant medical cosmetologist, online or in person. 4,000+ consultations completed. See how to enquire.',
-      c_hero, c_body, t)
-
 # ====================================================================== HEALTH EDUCATION HUB
 t = [('Home', '/'), ('Health education', '/health-education/')]
 he_hero = page_hero('Health education, <em>explained clearly.</em>', "Women's health, gut and everyday health, skin and hair, and medical cosmetology. Short, clear and honest.", t, 'Health education')
@@ -551,15 +500,15 @@ def topic(path, title, desc, name, h1, lede, img, intro, questions, vsel, relate
 {intro}
 <h2 id="questions">Questions this section covers</h2>
 <ol class="qlist">{qs}</ol>
-<p>Dr. Athmika's articles on these questions are written and reviewed by her before they are published here. In the meantime you can <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">follow her on Instagram</a> or <a href="/consultations/">enquire about a consultation</a>.</p>
+<p>Dr. Athmika's articles on these questions are written and reviewed by her before they are published here. In the meantime you can <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">follow her on Instagram</a> or <a href="/videos/">watch her short videos</a>.</p>
 {f'<h2 id="watch">Watch</h2><div class="vlib">{vids}</div>' if vids else ''}
 <h2 id="next">Next steps</h2>
-<p>Want to talk to a doctor about this? See how <a href="/consultations/">online and offline consultations</a> work, or browse the related topics below.</p>
+<p>Want more? Watch her short explainers on <a href="/videos/">the videos page</a>, or browse the related topics below.</p>
 {DISC}
 </article></div></section>
 <section class="section bg-cream"><div class="wrap">
 <div class="shead-row"><div class="shead"><p class="eyebrow">Also explore</p><h2>Related <em>topics.</em></h2></div><a class="btn btn-ghost" href="/health-education/">All topics {ARR}</a></div>
-<div class="topic-cards">{rel_cards}<a class="card" href="/consultations/"><span class="ix">{ico("chat")}</span><h3>Consultations</h3><p>Online from wherever you are, or in person in Kannur, Kerala.</p><span class="tlink">Explore {ARR}</span></a></div>
+<div class="topic-cards">{rel_cards}<a class="card" href="/videos/"><span class="ix">{ico("reel")}</span><h3>Health videos</h3><p>Short, clear explainers from Instagram and YouTube.</p><span class="tlink">Watch {ARR}</span></a></div>
 </div></section>'''
     write(path, title, desc, hero, body, tr, kind='CollectionPage', active='/health-education/')
 
@@ -568,25 +517,25 @@ topic('/womens-health/', "Women's Health Education | Dr. Athmika Prakash",
       "Women's health", "Women's health, <em>explained clearly.</em>", 'Periods, hormones, checkups and pregnancy myths, in plain language.', 'dr-athmika-coat-explain',
       "<p class=\"lead\">Women's health questions are often surrounded by myths and embarrassment.</p><p>Dr. Athmika answers them in plain language, so you know what is common, what deserves attention, and when to see a doctor.</p>",
       ['What are the common causes of irregular periods?', 'What is PCOS, and how is it different from PCOD?', 'What are the signs of a hormonal imbalance?', 'Which health checks are worth doing before marriage?', 'What are the common myths about pregnancy?', "What should a routine women's health checkup include?"],
-      ['pfNJ9mEm_Ak'], [('/gut-health/', 'Gut and everyday health'), ('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations')])
+      ['pfNJ9mEm_Ak'], [('/gut-health/', 'Gut and everyday health'), ('/skin-and-hair/', 'Skin and hair'), ('/videos/', 'Health videos')])
 topic('/gut-health/', 'Gut & Everyday Health Education | Dr. Athmika Prakash',
       'Gut health, digestion, routine tests, vitamin levels and thyroid explained in simple language by Dr. Athmika Prakash, a doctor and health educator.',
       'Gut and everyday health', 'Gut and everyday health, <em>explained clearly.</em>', 'Digestion, routine tests, vitamins and thyroid, without the jargon.', 'dr-athmika-coat-curls',
       '<p class="lead">Good everyday health starts with understanding your own body.</p><p>This section covers digestion, the routine tests many people are unsure about, and common concerns such as vitamin deficiencies and thyroid symptoms.</p>',
       ['What does gut health mean, and why does it matter?', 'What are the common causes of bloating and acidity?', 'What are the signs of vitamin D and B12 deficiency?', 'What are the common symptoms of thyroid problems?', 'Which routine health tests are worth doing, and how often?', 'What lifestyle habits affect digestion and energy?'],
-      None, [('/womens-health/', "Women's health"), ('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations')])
+      None, [('/womens-health/', "Women's health"), ('/skin-and-hair/', 'Skin and hair'), ('/videos/', 'Health videos')])
 topic('/skin-and-hair/', 'Skin & Hair Health Education | Dr. Athmika Prakash',
       'Skin and hair concerns explained by Dr. Athmika Prakash, a certified consultant medical cosmetologist: pigmentation, hair fall, myths and what to ask a doctor.',
       'Skin and hair', 'Skin and hair, <em>explained clearly.</em>', "What works, what's a myth, and when to see a doctor.", 'dr-athmika-skin-closeup',
       '<p class="lead">Skin and hair advice online is full of quick fixes.</p><p>Dr. Athmika, a certified consultant medical cosmetologist, explains common skin and hair concerns and separates what is evidence-based from what is not.</p>',
       ['Why does skin pigmentation happen?', 'What are the common causes of hair fall?', 'Do skin whitening treatments really work, and are they safe?', 'What is a sensible, simple skincare routine?', 'When should a skin or hair concern be seen by a doctor?', 'How do everyday habits affect skin and hair?'],
-      ['AzWIMHtlgk0', 'lvnbt2G5gy8'], [('/medical-cosmetology/', 'Medical cosmetology'), ('/womens-health/', "Women's health"), ('/consultations/', 'Consultations')])
+      ['AzWIMHtlgk0', 'lvnbt2G5gy8'], [('/medical-cosmetology/', 'Medical cosmetology'), ('/womens-health/', "Women's health"), ('/videos/', 'Health videos')])
 topic('/medical-cosmetology/', 'Medical Cosmetology Education | Dr. Athmika Prakash',
       'Understand medical cosmetology with Dr. Athmika Prakash, a certified consultant medical cosmetologist: what procedures involve, who they suit and what to ask.',
       'Medical cosmetology', 'Medical cosmetology, <em>explained honestly.</em>', 'What procedures are, who they suit, and what to ask before you decide.', 'dr-athmika-consult-smile',
       "<p class=\"lead\">Medical cosmetology covers skin and hair procedures carried out by trained doctors.</p><p>Dr. Athmika, a certified consultant medical cosmetologist, explains what a procedure involves and who it suits. Every person's skin and hair are different, so suitability is decided after an assessment, and no result is guaranteed.</p>",
       ['What is medical cosmetology, and how is it different from a salon treatment?', 'How do I know whether a procedure suits my skin or hair?', 'What questions should I ask before any procedure?', 'What are the risks and recovery for common procedures?', 'How do I choose a qualified practitioner?'],
-      None, [('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations'), ('/womens-health/', "Women's health")])
+      None, [('/skin-and-hair/', 'Skin and hair'), ('/videos/', 'Health videos'), ('/womens-health/', "Women's health")])
 
 # ====================================================================== VIDEOS
 t = [('Home', '/'), ('Videos', '/videos/')]
@@ -615,11 +564,10 @@ exec(open('seo/pages_growth.py', encoding='utf-8').read())
 
 # ====================================================================== CONTACT
 t = [('Home', '/'), ('Contact', '/contact/')]
-ct_hero = page_hero('Let\'s <em>talk.</em>', 'Patients, brands and everyone else: choose what your enquiry is about and the right form will appear.', t, 'Contact')
+ct_hero = page_hero('Let\'s <em>talk.</em>', 'Brands, agencies, media and everyone else: choose what your enquiry is about and the right form will appear.', t, 'Contact')
 ct_body = f'''<section class="section tight"><div class="wrap contact-grid">
 <div class="c-paths">
 <fieldset class="paths" data-paths><legend class="eyebrow">What is your enquiry about?</legend>
-<label class="pathcard"><input type="radio" name="path" value="patient"><span><strong>Patient enquiry</strong><small>Online or offline consultations with Dr. Athmika.</small></span></label>
 <label class="pathcard"><input type="radio" name="path" value="brand"><span><strong>Brand partnership</strong><small>Campaigns, product education, events and talks.</small></span></label>
 <label class="pathcard"><input type="radio" name="path" value="general"><span><strong>General enquiry</strong><small>Media, interviews or anything else.</small></span></label>
 </fieldset>
@@ -635,8 +583,8 @@ ct_body = f'''<section class="section tight"><div class="wrap contact-grid">
 <div data-pane="brand" hidden><div class="stack" style="margin-bottom:24px"><h2 style="font-size:clamp(32px,3vw,44px)">Tell us about <em>your campaign.</em></h2><p>For a detailed brief with deliverables, timeline and budget, use the <a class="link" href="/brand-partnerships/#enquiry">full partnership form</a>, or see the <a class="link" href="/media-kit/">media kit</a>.</p></div>{form('partnership-quick', 'quick')}</div>
 </div>
 </div></section>'''
-write('/contact/', 'Contact Dr. Athmika Prakash | Consultations & Partnerships',
-      'Contact Dr. Athmika Prakash (THEGLODOC) to enquire about a consultation, a brand partnership or a media request. Email, Instagram and enquiry form.',
+write('/contact/', 'Contact Dr. Athmika Prakash | Brand Partnerships',
+      'Contact Dr. Athmika Prakash (THEGLODOC) about a brand partnership, a campaign or a media request. Email, Instagram and enquiry form.',
       ct_hero, ct_body, t, kind='ContactPage')
 
 # ====================================================================== 404
@@ -648,7 +596,7 @@ nf += header() + f'''<main id="main"><section class="page-hero" style="min-heigh
 open(OUT + '/404.html', 'w', encoding='utf-8').write(nf)
 
 # ====================================================================== robots / sitemap / headers / redirects
-pages = ['/', '/about/', '/consultations/', '/health-education/', '/womens-health/', '/gut-health/', '/skin-and-hair/', '/medical-cosmetology/', '/videos/', '/brand-partnerships/', '/media-kit/', '/contact/',
+pages = ['/', '/about/', '/health-education/', '/womens-health/', '/gut-health/', '/skin-and-hair/', '/medical-cosmetology/', '/videos/', '/brand-partnerships/', '/media-kit/', '/contact/',
          '/editorial-policy/', '/medical-disclaimer/', '/privacy-policy/', '/terms/']
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 for u in pages:
@@ -669,7 +617,7 @@ open(OUT + '/_headers', 'w').write('''/*
 /media-kit/*.pdf
   Cache-Control: public, max-age=86400
 ''')
-open(OUT + '/_redirects', 'w').write('/index.html  /  301\n/home  /  301\n/partnerships  /brand-partnerships/  301\n/partnerships/  /brand-partnerships/  301\n/collaborations/  /brand-partnerships/  301\n/mediakit/  /media-kit/  301\n')
+open(OUT + '/_redirects', 'w').write('/index.html  /  301\n/home  /  301\n/partnerships  /brand-partnerships/  301\n/partnerships/  /brand-partnerships/  301\n/collaborations/  /brand-partnerships/  301\n/mediakit/  /media-kit/  301\n/consultations/  /  301\n/consultations  /  301\n')
 
 # ====================================================================== media kit PDF + share image (rendered by Chromium)
 os.makedirs(OUT + '/media-kit', exist_ok=True)

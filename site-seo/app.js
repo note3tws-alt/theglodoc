@@ -122,11 +122,11 @@
   if(picker){
     function show(k){
       d.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.getAttribute("data-pane")!==(k==="brand"?"brand":"contact");});
-      var r=d.getElementById("c-reason");if(r&&k!=="brand"){r.value=k==="patient"?"A consultation (online or offline)":"Something else";}
+      var r=d.getElementById("c-reason");if(r&&k!=="brand"){r.value="Something else";}
       picker.querySelectorAll("input").forEach(function(i){i.checked=i.value===k;});
     }
     picker.addEventListener("change",function(e){if(e.target.name==="path")show(e.target.value);});
-    var h=(location.hash||"").replace("#","");show(h==="brand"||h==="patient"||h==="general"?h:"patient");
+    var h=(location.hash||"").replace("#","");show(h==="general"||h==="patient"?"general":"brand");
     d.querySelectorAll('a[href="#brand"],a[href="#patient"],a[href="#general"]').forEach(function(a){a.addEventListener("click",function(){show(a.getAttribute("href").slice(1));});});
   }
 
