@@ -403,12 +403,7 @@ partner = f'''<section class="section bg-forest on-dark partner" id="partnership
 consult = f'''<section class="section" id="consultations"><div class="wrap">
 <div class="shead-row"><div class="shead"><p class="eyebrow">Consultations</p><h2>Talk to Dr. Athmika, <em>your way.</em></h2><p class="lede">Online from wherever you are, or in person in Kannur, Kerala. Fees and availability are shared when you enquire.</p></div>
 <a class="btn" href="/consultations/">Explore Consultations {ARR}</a></div>
-<div class="duo">
-<div class="cmode online" data-reveal><span class="glyph">{ico("screen")}</span><p class="kicker">Online consultation</p><h3>Consult from <em>wherever you are.</em></h3><p>For health, skin and hair questions that can be discussed and guided without a physical examination.</p>
-<ul><li>Everyday, women's, skin and hair health</li><li>No travel needed</li><li>You may be asked to visit in person if an examination is needed</li></ul></div>
-<div class="cmode offline" data-reveal style="--d:.1s"><span class="glyph">{ico("pin")}</span><p class="kicker">Offline consultation</p><h3>Meet in person <em>in Kannur.</em></h3><p>Meet in person in Kannur, Kerala, by appointment, when a concern needs to be examined.</p>
-<ul><li>For concerns that need an examination</li><li>Talk through whether a procedure suits you</li><li>Where and when are shared when you enquire</li></ul></div>
-</div></div></section>'''
+</div></section>'''
 
 GAL = DATA.get('instagramGallery') or []
 for i, g in enumerate(GAL):
