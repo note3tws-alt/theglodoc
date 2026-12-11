@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
 const root=path.resolve('site-seo');
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.xml':'text/xml','.txt':'text/plain','.pdf':'application/pdf'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.xml':'text/xml','.txt':'text/plain','.pdf':'application/pdf','.woff2':'font/woff2','.mp4':'video/mp4'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);let f=path.join(root,u);
  if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
  if(!fs.existsSync(f)){r.writeHead(404,{'content-type':'text/html'});return r.end(fs.readFileSync(path.join(root,'404.html')));}
@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
 (async()=>{await new Promise(r=>srv.listen(8099,r));
 const b=await chromium.launch();const pages=['/','/about/','/consultations/','/health-education/','/womens-health/','/gut-health/','/skin-and-hair/','/medical-cosmetology/','/videos/','/brand-partnerships/','/media-kit/','/contact/','/editorial-policy/','/medical-disclaimer/','/privacy-policy/','/terms/','/nope'];
 const bad=[];const seen=new Set();
-for(const vp of [{width:1280,height:800},{width:390,height:800}]){
+for(const vp of [{width:1280,height:800},{width:820,height:1180},{width:390,height:800},{width:360,height:740}]){
  const ctx=await b.newContext({viewport:vp});
  for(const p of pages){const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   pg.on('requestfailed',r=>{if(r.url().startsWith('http://localhost'))errs.push('reqfail '+r.url())});
@@ -16,7 +16,7 @@ for(const vp of [{width:1280,height:800},{width:390,height:800}]){
   await pg.goto('http://localhost:8099'+p,{waitUntil:'networkidle'});
   const d=await pg.evaluate(()=>{const j=[...document.querySelectorAll('script[type="application/ld+json"]')].map(s=>{try{JSON.parse(s.textContent);return 1}catch(e){return 0}});
    return {title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content,canon:(document.querySelector('link[rel=canonical]')||{}).href,h1:document.querySelectorAll('h1').length,h2:document.querySelectorAll('h2').length,
-   ov:document.documentElement.scrollWidth>innerWidth+1,ld:j,noalt:[...document.images].filter(i=>!i.getAttribute('alt')).length,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).length,
+   ov:document.documentElement.scrollWidth>innerWidth+1,ld:j,noalt:[...document.images].filter(i=>!i.hasAttribute('alt')).length,broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).length,
    links:[...document.querySelectorAll('a[href^="/"]')].map(a=>a.getAttribute('href')),forms:[...document.forms].map(f=>f.name)}});
   if(vp.width===1280){console.log(p.padEnd(24),String(d.title.length).padStart(3),String((d.desc||'').length).padStart(4),'h1:'+d.h1,'h2:'+d.h2,'ld:'+d.ld.join(''),'forms:'+d.forms.join(','),d.canon||'-');d.links.forEach(l=>seen.add(l.split('#')[0]||'/'));}
   if(d.ov)bad.push(vp.width+' overflow '+p);if(d.noalt)bad.push('noalt '+p);if(d.broken)bad.push('broken img '+p);if(d.h1!==1)bad.push('h1 count '+p+' '+d.h1);errs.forEach(e=>bad.push(p+' '+e));
@@ -40,7 +40,13 @@ const dl=await ctx.request.get('http://localhost:8099/media-kit/theglodoc-media-
 // analytics events
 const ev=await pp.evaluate(()=>window.dataLayer.map(a=>a[1]).filter(Boolean));console.log('events:',ev.join(','));
 // mobile menu
-const m=await b.newContext({viewport:{width:390,height:800}});const mp=await m.newPage();await mp.goto('http://localhost:8099/about/');await mp.click('.menu summary');console.log('menu links visible:',await mp.locator('.menu nav a:visible').count());
+const m=await b.newContext({viewport:{width:390,height:800}});const mp=await m.newPage();await mp.goto('http://localhost:8099/about/');await mp.click('.menu-btn');await mp.waitForTimeout(600);console.log('menu links visible:',await mp.locator('#mobile-nav a:visible').count(),'expanded:',await mp.getAttribute('.menu-btn','aria-expanded'));await mp.keyboard.press('Escape');await mp.waitForTimeout(500);console.log('menu closed:',await mp.getAttribute('.menu-btn','aria-expanded'));
 // homepage animation hooks still present
-await pg.goto('http://localhost:8099/');console.log('letters:',await pg.locator('.reveal .l').count(),'bignum:',await pg.textContent('.bignum'));
+await pg.goto('http://localhost:8099/');console.log('letters:',await pg.locator('.nm .l').count(),'bignum:',await pg.textContent('.bignum'),'followers:',await pg.textContent('.cred-row [data-site=instagramFollowers]'));
+await pg.click('.vgrid .vcard >> nth=2');await pg.waitForTimeout(500);console.log('yt lightbox iframe:',await pg.getAttribute('.lightbox iframe','src'));await pg.keyboard.press('Escape');await pg.waitForTimeout(400);
+await pg.click('.showcase .work .frame >> nth=0');await pg.waitForTimeout(800);console.log('brand video:',await pg.evaluate(()=>{const v=document.querySelector('.lightbox video');return v&&[v.currentSrc,v.readyState>0]}));await pg.keyboard.press('Escape');
+await pg.click('.faq summary >> nth=0');await pg.waitForTimeout(700);console.log('faq open:',await pg.evaluate(()=>document.querySelector('.faq').open));
+const cq=await ctx.newPage();let qposted=null;await cq.route('**/',r=>{if(r.request().method()==='POST'){qposted=r.request().postData();r.fulfill({status:200,body:'ok'})}else r.continue()});
+await cq.goto('http://localhost:8099/contact/#brand');await cq.waitForTimeout(300);await cq.fill('#q-name','T');await cq.fill('#q-email','a@b.co');await cq.fill('#q-company','Acme');await cq.selectOption('#q-type','Health awareness campaign');await cq.fill('#q-msg','hi');await cq.click('[data-pane=brand] button[type=submit]');await cq.waitForTimeout(500);console.log('quick form posted:',qposted);
+await cq.goto('http://localhost:8099/videos/');await cq.click('.filters [data-f=skin]');console.log('filter skin visible:',await cq.locator('.vlib .vcard:visible').count());
 console.log('PROBLEMS:',bad.length?bad:'none');await b.close();srv.close();})();
