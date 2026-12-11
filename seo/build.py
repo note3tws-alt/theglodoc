@@ -50,7 +50,7 @@ make_img('photos/portrait.jpg', 'dr-athmika-prakash-portrait', [480, 720, 980])
 shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-980.webp', f'{OUT}/images/dr-athmika-prakash-portrait.webp')
 shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-480.webp', f'{OUT}/images/dr-athmika-prakash-portrait-640.webp')
 # stills from her own Reels (photos/stills/README.txt)
-for n in ['candid-smile', 'white-coat', 'skin-closeup', 'studio-lavender', 'consult-smile', 'gut-reel']:
+for n in ['coat-smile', 'white-coat', 'skin-closeup', 'coat-explain', 'consult-smile', 'coat-curls']:
     make_img(f'photos/stills/{n}.jpg', 'dr-athmika-' + n, [360, 540, 720])
 
 VIDEOS = [  # YouTube Shorts: (id, title, slug, category key, category label)
@@ -306,13 +306,13 @@ def work(b, lazy=True):
             f'<figcaption><span class="who">{brand_logo(b["brand"], 18) or esc(b["brand"])}<span class="sr-only">{esc(b["brand"])}</span></span><span class="what">{esc(b["title"])}</span></figcaption></figure>')
 
 TOPICS = [
- ('/womens-health/', 'women', "Women's Health", 'dr-athmika-studio-lavender', 'Periods, hormones, checkups and pregnancy myths, explained without embarrassment.'),
- ('/gut-health/', 'gut', 'Gut & Everyday Health', 'dr-athmika-gut-reel', 'Digestion, routine tests, vitamins and the everyday habits that matter.'),
+ ('/womens-health/', 'women', "Women's Health", 'dr-athmika-coat-explain', 'Periods, hormones, checkups and pregnancy myths, explained without embarrassment.'),
+ ('/gut-health/', 'gut', 'Gut & Everyday Health', 'dr-athmika-coat-curls', 'Digestion, routine tests, vitamins and the everyday habits that matter.'),
  ('/skin-and-hair/', 'skin', 'Skin & Hair', 'dr-athmika-skin-closeup', "What actually works for skin and hair, and what's a myth."),
  ('/medical-cosmetology/', 'spark', 'Medical Cosmetology', 'dr-athmika-consult-smile', 'What procedures involve, who they suit and what to ask before you decide.'),
 ]
-TOPIC_ALT = {'dr-athmika-studio-lavender': "Dr. Athmika Prakash speaking to camera in one of her health videos",
-             'dr-athmika-gut-reel': 'Dr. Athmika Prakash explaining gut health in a video',
+TOPIC_ALT = {'dr-athmika-coat-explain': "Dr. Athmika Prakash in a white coat, speaking to camera in one of her health videos",
+             'dr-athmika-coat-curls': 'Dr. Athmika Prakash smiling while explaining a health topic in a video',
              'dr-athmika-skin-closeup': 'Close-up of Dr. Athmika Prakash touching her cheek while explaining skincare',
              'dr-athmika-consult-smile': 'Dr. Athmika Prakash in a white coat, smiling, during a skincare explainer'}
 
@@ -352,7 +352,7 @@ brandstrip = (f'<section class="brandstrip" aria-label="Brands Dr. Athmika has w
 
 intro = f'''<section class="section" id="about"><div class="wrap intro-grid">
 <div class="intro-media" data-reveal>
-<div class="frame main">{picture('dr-athmika-candid-smile', 'Dr. Athmika Prakash smiling in natural light', '(max-width:860px) 80vw, 520px')}</div>
+<div class="frame main">{picture('dr-athmika-coat-smile', 'Dr. Athmika Prakash in a white coat, smiling at the camera', '(max-width:860px) 80vw, 520px')}</div>
 <div class="frame sub">{picture('dr-athmika-white-coat', 'Dr. Athmika Prakash in a white coat, explaining skincare to camera', '(max-width:860px) 40vw, 240px')}</div>
 </div>
 <div class="intro-copy" data-reveal style="--d:.1s">
@@ -446,7 +446,7 @@ about_hero = page_hero('The doctor behind <em>THEGLODOC.</em>',
     f'<div class="frame arch">{picture("dr-athmika-prakash-portrait", "Portrait of Dr. Athmika Prakash wearing a stethoscope", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
     f'<div class="ph-stats">{f"<span class=pill><b data-site=instagramFollowers>{esc(FOL)}</b> Instagram followers</span>" if FOL else ""}<span class="pill"><b>{esc(CONS)}</b> consultations</span><span class="pill"><b>BHMS · FMC</b></span></div>')
 about_body = f'''<section class="section"><div class="wrap split center">
-<div class="intro-media" data-reveal><div class="frame main">{picture('dr-athmika-candid-smile', 'Dr. Athmika Prakash smiling in natural light', '(max-width:860px) 80vw, 520px')}</div>
+<div class="intro-media" data-reveal><div class="frame main">{picture('dr-athmika-coat-smile', 'Dr. Athmika Prakash in a white coat, smiling at the camera', '(max-width:860px) 80vw, 520px')}</div>
 <div class="frame sub">{picture('dr-athmika-white-coat', 'Dr. Athmika Prakash in a white coat during a video', '(max-width:860px) 40vw, 240px')}</div></div>
 <div class="stack" data-reveal style="--d:.1s"><p class="eyebrow">Her story</p><h2>Health advice you can <em>actually use.</em></h2>
 <p class="big serif" style="font-size:clamp(23px,2.1vw,29px);line-height:1.35;color:var(--charcoal)">She shares clear, everyday health education through short videos on Instagram and YouTube under the name THEGLODOC.</p>
@@ -567,13 +567,13 @@ def topic(path, title, desc, name, h1, lede, img, intro, questions, vsel, relate
 
 topic('/womens-health/', "Women's Health Education | Dr. Athmika Prakash",
       "Women's health explained by Dr. Athmika Prakash: periods, hormones, health checks before marriage, pregnancy myths and when to see a doctor.",
-      "Women's health", "Women's health, <em>explained clearly.</em>", 'Periods, hormones, checkups and pregnancy myths, in plain language.', 'dr-athmika-studio-lavender',
+      "Women's health", "Women's health, <em>explained clearly.</em>", 'Periods, hormones, checkups and pregnancy myths, in plain language.', 'dr-athmika-coat-explain',
       "<p class=\"lead\">Women's health questions are often surrounded by myths and embarrassment.</p><p>Dr. Athmika answers them in plain language, so you know what is common, what deserves attention, and when to see a doctor.</p>",
       ['What are the common causes of irregular periods?', 'What is PCOS, and how is it different from PCOD?', 'What are the signs of a hormonal imbalance?', 'Which health checks are worth doing before marriage?', 'What are the common myths about pregnancy?', "What should a routine women's health checkup include?"],
       ['pfNJ9mEm_Ak'], [('/gut-health/', 'Gut and everyday health'), ('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations')])
 topic('/gut-health/', 'Gut & Everyday Health Education | Dr. Athmika Prakash',
       'Gut health, digestion, routine tests, vitamin levels and thyroid explained in simple language by Dr. Athmika Prakash, a doctor and health educator.',
-      'Gut and everyday health', 'Gut and everyday health, <em>explained clearly.</em>', 'Digestion, routine tests, vitamins and thyroid, without the jargon.', 'dr-athmika-gut-reel',
+      'Gut and everyday health', 'Gut and everyday health, <em>explained clearly.</em>', 'Digestion, routine tests, vitamins and thyroid, without the jargon.', 'dr-athmika-coat-curls',
       '<p class="lead">Good everyday health starts with understanding your own body.</p><p>This section covers digestion, the routine tests many people are unsure about, and common concerns such as vitamin deficiencies and thyroid symptoms.</p>',
       ['What does gut health mean, and why does it matter?', 'What are the common causes of bloating and acidity?', 'What are the signs of vitamin D and B12 deficiency?', 'What are the common symptoms of thyroid problems?', 'Which routine health tests are worth doing, and how often?', 'What lifestyle habits affect digestion and energy?'],
       None, [('/womens-health/', "Women's health"), ('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations')])
