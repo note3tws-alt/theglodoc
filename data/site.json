@@ -19,7 +19,7 @@
   "ga4Id": "",
   "statsAsOf": "",
   "stats": {
-    "instagramFollowers": "13.2K",
+    "instagramFollowers": "13.2K+",
     "youtubeSubscribers": "",
     "avgReelViews": "",
     "avgReach30d": "",
@@ -63,5 +63,38 @@
       "title": "Gut Reboot probiotic explained",
       "slug": "nutriwave-gut-reboot"
     }
-  ]
+  ],
+  "instagramGallery": [
+    {
+      "image": "brand-videos/dermdoc-tinted-sunscreen.jpg",
+      "caption": "Tinted sunscreen for dullness and white cast",
+      "url": ""
+    },
+    {
+      "image": "thumbs/short-3.jpg",
+      "caption": "Health checks before marriage",
+      "url": ""
+    },
+    {
+      "image": "brand-videos/coforest-anti-ageing.jpg",
+      "caption": "Anti-ageing skincare with Centella asiatica",
+      "url": ""
+    },
+    {
+      "image": "thumbs/short-5.jpg",
+      "caption": "Skin whitening treatment",
+      "url": ""
+    },
+    {
+      "image": "brand-videos/nutriwave-gut-reboot.jpg",
+      "caption": "Gut Reboot probiotic explained",
+      "url": ""
+    },
+    {
+      "image": "thumbs/short-4.jpg",
+      "caption": "Straw bottles and ageing",
+      "url": ""
+    }
+  ],
+  "_readmeGallery": "instagramGallery: the Instagram band on the homepage. image = a file path in this repo (9:16 works best), caption = short title, url = the Reel link (leave empty to link to the profile)."
 }

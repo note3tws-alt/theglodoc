@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the multi-page SEO version of theglodoc.in into ./site-seo and ./glodoc-seo-deploy.zip.
-Run from the scratchpad directory:  python3 seo/build.py
-Source of truth for the homepage design: backup/site/index.html (the version live before the SEO work)."""
-import re, os, json, shutil, zipfile, datetime, html
-from PIL import Image, ImageDraw, ImageFont
+"""Builds theglodoc.in into ./site-seo (and deploy-packages/glodoc-seo-deploy.zip).
+Run from the project root:  python3 seo/build.py
+Design system v3 (editorial, 11 Dec 2026): seo/design.css + seo/app.js. Page copy lives here and in
+seo/pages_growth.py (brand partnerships, media kit + PDF, trust pages). Facts and figures come from data/site.json.
+Needs Pillow, plus node + playwright for the media kit PDF and the social share image."""
+import re, os, json, shutil, zipfile, datetime, html, hashlib, subprocess
+from PIL import Image
 
 ROOT = 'https://theglodoc.in'
 TODAY = datetime.date.today().isoformat()
@@ -13,240 +15,161 @@ ST = DATA['stats']
 IG = DATA['instagramUrl']
 YT = DATA['youtubeUrl']
 EMAIL = DATA['email']
-GA4 = DATA.get('ga4Id', '').strip()
+CONS = DATA['consultations']
+FOL = ST.get('instagramFollowers', '')
 OG_IMG = ROOT + '/images/og-dr-athmika-prakash-theglodoc.jpg'
+esc = lambda s: html.escape(str(s), quote=True)
 
-src = open('backup/site/index.html', encoding='utf-8').read()
-
-# ---------- images ----------
+# ====================================================================== images
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT + '/images')
-p = Image.open('photos/portrait.jpg').convert('RGB')
-p.save(f'{OUT}/images/dr-athmika-prakash-portrait.jpg', quality=80, optimize=True, progressive=True)
-p.save(f'{OUT}/images/dr-athmika-prakash-portrait.webp', quality=78, method=6)
-p.resize((640, 836), Image.LANCZOS).save(f'{OUT}/images/dr-athmika-prakash-portrait-640.webp', quality=76, method=6)
-VIDEOS = [
- ('5NUlKnJgj9U', 'Gizele, Bigg Boss Malayalam 7', 'gizele-bigg-boss-malayalam-7'),
- ('s0Oc1AWgpJc', 'Gizele Thakral, part 2', 'gizele-thakral-part-2'),
- ('pfNJ9mEm_Ak', 'Health checks before marriage', 'health-checks-before-marriage'),
- ('lvnbt2G5gy8', 'Straw bottles and ageing', 'straw-bottles-and-ageing'),
- ('AzWIMHtlgk0', 'Skin whitening treatment', 'skin-whitening-treatment'),
+IMG = {}  # name -> (w, h, [widths])
+
+def make_img(src, name, widths, quality=78, crop=None):
+    """Writes /images/<name>.jpg (largest) and /images/<name>-<w>.webp for each width; records sizes."""
+    im = Image.open(src).convert('RGB')
+    if crop: im = im.crop(crop)
+    W, H = im.size
+    ws = sorted({min(w, W) for w in widths})
+    im.save(f'{OUT}/images/{name}.jpg', quality=82, optimize=True, progressive=True)
+    for w in ws:
+        h = round(H * w / W)
+        (im if w == W else im.resize((w, h), Image.LANCZOS)).save(f'{OUT}/images/{name}-{w}.webp', quality=quality, method=6)
+    IMG[name] = (W, H, ws)
+
+def picture(name, alt, sizes='100vw', eager=False, cls=''):
+    W, H, ws = IMG[name]
+    srcset = ', '.join(f'/images/{name}-{w}.webp {w}w' for w in ws)
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    c = f' class="{cls}"' if cls else ''
+    return (f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
+            f'<img{c} src="/images/{name}.jpg" alt="{esc(alt)}" width="{W}" height="{H}" {load}></picture>')
+
+# portrait (keeps the file names used in structured data and earlier links)
+make_img('photos/portrait.jpg', 'dr-athmika-prakash-portrait', [480, 720, 980])
+shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-980.webp', f'{OUT}/images/dr-athmika-prakash-portrait.webp')
+shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-480.webp', f'{OUT}/images/dr-athmika-prakash-portrait-640.webp')
+# stills from her own Reels (photos/stills/README.txt)
+for n in ['candid-smile', 'white-coat', 'skin-closeup', 'studio-lavender', 'consult-smile', 'gut-reel']:
+    make_img(f'photos/stills/{n}.jpg', 'dr-athmika-' + n, [360, 540, 720])
+
+VIDEOS = [  # YouTube Shorts: (id, title, slug, category key, category label)
+ ('5NUlKnJgj9U', 'Gizele, Bigg Boss Malayalam 7', 'gizele-bigg-boss-malayalam-7', 'trending', 'Trending talk'),
+ ('s0Oc1AWgpJc', 'Gizele Thakral, part 2', 'gizele-thakral-part-2', 'trending', 'Trending talk'),
+ ('pfNJ9mEm_Ak', 'Health checks before marriage', 'health-checks-before-marriage', 'women', "Women's health"),
+ ('lvnbt2G5gy8', 'Straw bottles and ageing', 'straw-bottles-and-ageing', 'skin', 'Skin and ageing'),
+ ('AzWIMHtlgk0', 'Skin whitening treatment', 'skin-whitening-treatment', 'skin', 'Skin and ageing'),
 ]
-for i, (vid, title, slug) in enumerate(VIDEOS, 1):
-    im = Image.open(f'thumbs/short-{i}.jpg').convert('RGB')
-    im.save(f'{OUT}/images/video-{slug}.jpg', quality=80, optimize=True, progressive=True)
-    im.save(f'{OUT}/images/video-{slug}.webp', quality=76, method=6)
-# social share image 1200x630
-W, H = 1200, 630
-bg = Image.new('RGB', (W, H), (227, 233, 221))
-d = ImageDraw.Draw(bg)
-ph = p.resize((int(H * 0.9 * 980 / 1280 / 0.9), H), Image.LANCZOS)
-ph = p.resize((int(H * 980 / 1280), H), Image.LANCZOS)
-bg.paste(ph, (W - ph.width, 0))
-FB = '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'
-FR = '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf'
-d.text((70, 150), 'THEGLODOC', font=ImageFont.truetype(FR, 40), fill=(74, 92, 75))
-d.text((70, 215), 'Dr. Athmika', font=ImageFont.truetype(FB, 92), fill=(29, 38, 30))
-d.text((70, 315), 'Prakash', font=ImageFont.truetype(FB, 92), fill=(29, 38, 30))
-d.text((70, 450), 'Doctor and health educator', font=ImageFont.truetype(FR, 38), fill=(74, 92, 75))
-d.text((70, 500), "Women's health · Gut health · Skin and hair", font=ImageFont.truetype(FR, 28), fill=(93, 104, 93))
-bg.save(f'{OUT}/images/og-dr-athmika-prakash-theglodoc.jpg', quality=85, optimize=True)
-for f in ['favicon.svg', 'favicon.png', 'apple-touch-icon.png']:
+for i, v in enumerate(VIDEOS, 1):
+    make_img(f'thumbs/short-{i}.jpg', 'video-' + v[2], [320])
+    shutil.copy(f'{OUT}/images/video-{v[2]}-{IMG["video-" + v[2]][2][0]}.webp', f'{OUT}/images/video-{v[2]}.webp')
+
+for f in ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'favicon.ico']:
     shutil.copy('icons/' + f, f'{OUT}/{f}')
-# favicon.ico at the root for browsers and Google that ask for it directly, plus versioned copies:
-# browsers keep favicons for a long time, so new names make laptops show the new icon.
-shutil.copy('icons/favicon.ico', f'{OUT}/favicon.ico')
-shutil.copy('icons/favicon.svg', f'{OUT}/favicon-v2.svg')
-shutil.copy('icons/favicon.png', f'{OUT}/favicon-v2.png')
-shutil.copy('icons/favicon-32.png', f'{OUT}/favicon-32-v2.png')
-shutil.copy('icons/apple-touch-icon.png', f'{OUT}/apple-touch-icon-v2.png')
+# versioned favicon copies: browsers keep favicons for a long time
+for a, b in [('favicon.svg', 'favicon-v2.svg'), ('favicon.png', 'favicon-v2.png'), ('favicon-32.png', 'favicon-32-v2.png'), ('apple-touch-icon.png', 'apple-touch-icon-v2.png')]:
+    shutil.copy('icons/' + a, f'{OUT}/{b}')
 for f in ['theglodoc-logo.png', 'theglodoc-logo-white.png', 'theglodoc-mark-512.png']:
     shutil.copy('icons/' + f, f'{OUT}/images/{f}')
-# Versioned copies: images are cached for 30 days, so a new file name makes browsers fetch the new logo.
-shutil.copy('icons/theglodoc-logo.png', f'{OUT}/images/theglodoc-logo-v2.png')
-shutil.copy('icons/theglodoc-logo-white.png', f'{OUT}/images/theglodoc-logo-white-v2.png')
-from PIL import Image as _Img
-def _webp(src, dst):
-    _Img.open(src).save(dst, 'WEBP', quality=90, method=6)
-_webp('icons/theglodoc-logo.png', f'{OUT}/images/theglodoc-logo-v2.webp')
-_webp('icons/theglodoc-logo-white.png', f'{OUT}/images/theglodoc-logo-white-v2.webp')
-# Self-hosted fonts (SIL Open Font License): no extra connection to Google before text can render.
-shutil.copytree('fonts', OUT + '/fonts', dirs_exist_ok=True)
-if os.path.isdir('brand-videos'): shutil.copytree('brand-videos', OUT + '/videos/brand', dirs_exist_ok=True)
+for f in ['theglodoc-logo', 'theglodoc-logo-white']:
+    shutil.copy(f'icons/{f}.png', f'{OUT}/images/{f}-v2.png')
+    Image.open(f'icons/{f}.png').save(f'{OUT}/images/{f}-v2.webp', 'WEBP', quality=90, method=6)
+Image.open('icons/theglodoc-mark-512.png').resize((128, 128), Image.LANCZOS).save(f'{OUT}/images/theglodoc-mark-128.webp', 'WEBP', quality=90, method=6)
+shutil.copytree('fonts', OUT + '/fonts', dirs_exist_ok=True, ignore=shutil.ignore_patterns('README.txt'))
+if os.path.isdir('brand-videos'):
+    shutil.copytree('brand-videos', OUT + '/videos/brand', dirs_exist_ok=True)
+    for f in os.listdir('brand-videos'):
+        if f.endswith('.jpg'): Image.open('brand-videos/' + f).save(f'{OUT}/videos/brand/{f[:-4]}.webp', quality=80, method=6)
 if os.path.isdir('brand-logos'):
     shutil.copytree('brand-logos', OUT + '/images/brands', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.gitkeep'))
-    for _f in os.listdir('brand-logos'):
-        if _f.endswith('.png'): _webp('brand-logos/' + _f, f'{OUT}/images/brands/{_f[:-4]}.webp')
+    for f in os.listdir('brand-logos'):
+        if f.endswith('.png'): Image.open('brand-logos/' + f).save(f'{OUT}/images/brands/{f[:-4]}.webp', 'WEBP', quality=90, method=6)
+
 def brand_slug(name):
     return re.sub(r'[^a-z0-9]+', '-', name.lower().split('(')[0]).strip('-')
 def brand_logo(name, h=28):
-    """Logo <img> for a brand if brand-logos/<slug>.svg|png|webp exists (slug of the name before any bracket), else ''."""
+    """<img> for brand-logos/<slug>.(svg|png|webp) (slug of the name before any bracket), else ''."""
     for ext in ('svg', 'png', 'webp'):
-        f = f'brand-logos/{brand_slug(name)}.{ext}'
-        if os.path.exists(f):
-            if ext == 'png': ext = 'webp'  # build writes a smaller WebP copy of each PNG
-            return f'<img class="blogo" src="/images/brands/{brand_slug(name)}.{ext}" alt="{html.escape(name.split('(')[0].strip())} logo" height="{h}" loading="lazy" decoding="async">'
+        if os.path.exists(f'brand-logos/{brand_slug(name)}.{ext}'):
+            ext = 'webp' if ext == 'png' else ext
+            w, hh = Image.open(f'brand-logos/{brand_slug(name)}.png').size if ext == 'webp' else (h * 4, h)
+            return f'<img src="/images/brands/{brand_slug(name)}.{ext}" alt="{esc(name.split("(")[0].strip())}" width="{round(w * h / hh)}" height="{h}" loading="lazy" decoding="async">'
     return ''
 def brand_marquee(names):
-    """Endless scrolling row of brand chips (two copies for a seamless loop; the copy is hidden from screen readers)."""
-    items = ''.join(f'<li>{brand_logo(x)}<span>{html.escape(x)}</span></li>' for x in names)
+    """Slow endless row of brand logos (second copy hidden from screen readers; static when reduced motion is on)."""
+    items = ''.join(f'<li title="{esc(x)}">{brand_logo(x) or f"<span class=bn>{esc(x)}</span>"}<span class="sr-only">{esc(x)}</span></li>' for x in names)
     return f'<div class="marquee"><div class="marquee-track"><ul class="brands">{items}</ul><ul class="brands" aria-hidden="true">{items}</ul></div></div>'
-# config.js is generated from data/site.json so the site, media kit and PDF share one source
+def logo_wall(names):
+    return '<ul class="logo-wall">' + ''.join(f'<li>{brand_logo(x, 34) or f"<span class=bn>{esc(x)}</span>"}<span>{esc(x)}</span></li>' for x in names) + '</ul>'
+
+# config.js: values from data/site.json that app.js writes into [data-site] elements
 _cfg = {k: DATA[k] for k in ['instagramHandle', 'instagramUrl', 'youtubeUrl', 'youtubeHandle', 'consultations', 'email', 'ga4Id']}
-_cfg.update({k: v for k, v in ST.items()})
+_cfg.update(ST)
 open(f'{OUT}/config.js', 'w', encoding='utf-8').write('/* Generated from data/site.json by seo/build.py. Edit data/site.json, not this file. */\nwindow.SITE = ' + json.dumps(_cfg, ensure_ascii=False, indent=2) + ';\n')
+shutil.copy('seo/design.css', f'{OUT}/styles.css')
+shutil.copy('seo/app.js', f'{OUT}/app.js')
 
-# ---------- css / js ----------
-css = re.search(r'<style>\n/\* Layout.*?</style>', src, re.S).group(0)[len('<style>\n'):-len('</style>')]
-css += """
-/* ---- additions for multi-page site ---- */
-body{margin:0}[hidden]{display:none!important}
-.menu{display:none;position:relative}
-.menu summary{list-style:none;cursor:pointer;font-size:15px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
-.menu summary::-webkit-details-marker{display:none}
-.menu nav{position:absolute;right:0;top:calc(100% + 8px);background:var(--paper);border-radius:16px;padding:14px 22px;box-shadow:0 10px 40px rgba(29,38,30,.14);display:flex;flex-direction:column;gap:12px;min-width:200px}
-.menu nav a{text-decoration:none;font-size:17px}
-.phero{background:var(--sage-100)}
-.phero .wrap{padding-top:150px;padding-bottom:84px;display:flex;flex-direction:column;gap:22px}
-.phero h1{max-width:26ch}
-.crumbs{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
-.crumbs a{text-decoration:none;border-bottom:1px solid transparent}
-.crumbs a:hover{border-bottom-color:currentColor}
-.crumbs li{list-style:none}
-.crumbs ol{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0}
-.crumbs li+li::before{content:"/";margin-right:6px;opacity:.5}
-.tight{padding-block:80px}
-.prose{max-width:68ch;display:flex;flex-direction:column;gap:20px}
-.prose h2{font-size:clamp(28px,3vw,36px);margin-top:18px}
-.prose h3{font-size:22px;margin-top:6px}
-.prose ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
-.prose a:not(.btn){border-bottom:1px solid currentColor;text-decoration:none}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
-.card{display:flex;flex-direction:column;gap:10px;background:var(--sage-50);border-radius:16px;padding:28px;text-decoration:none;min-width:0}
-.tint .card{background:var(--paper)}
-.card p{font-size:16px;color:var(--muted)}
-.card .more{font-size:15px;color:var(--sage);margin-top:auto;padding-top:8px}
-.card:hover{background:var(--sage-100)}
-.note{font-size:15px;color:var(--muted);background:var(--sage-50);border-radius:12px;padding:16px 20px;max-width:68ch}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.fact-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:0;padding:0;list-style:none}
-.fact-list li{background:var(--sage-50);border-radius:16px;padding:22px}
-.fact-list strong{display:block;font-weight:400;font-size:28px;color:var(--sage);line-height:1.15}
-.fact-list span{font-size:15px;color:var(--muted)}
-.vids.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible}
-.vid em{font-style:normal;font-size:14px;color:var(--muted)}
-.foot-cols{display:flex;flex-wrap:wrap;gap:28px 56px}
-.foot-cols h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.foot-cols ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:16px}
-.foot-cols a{text-decoration:none}
-.foot-cols a:hover{color:var(--sage)}
-.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:72px}
-.contact-grid>*{min-width:0}
-.contact-list{display:flex;flex-direction:column;gap:14px;font-size:17px}
-.contact-list a{overflow-wrap:anywhere}
-.small{font-size:14px;color:var(--muted)}
-.prose .fact-list{display:grid;padding:0}
-.prose .lede{max-width:62ch}
-.enq-form label span{opacity:1}
-.kv li strong{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.kv li span{display:block;font-size:19px;color:var(--ink);margin-top:6px}
-.kv a{border-bottom:1px solid currentColor;text-decoration:none}
-.steps{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px}
-.faqs{display:flex;flex-direction:column;gap:10px}
-.faq{background:var(--sage-50);border-radius:14px;padding:16px 20px}
-.faq summary{cursor:pointer;font-size:19px}
-.faq p{margin-top:10px;color:var(--muted)}
-.enq-form .check label{font-size:15px;color:var(--ink);display:flex;gap:10px;align-items:flex-start}
-.enq-form .check input{width:auto;margin-top:4px}
-.top .nav{gap:22px}
-@media (max-width:1100px){.top .nav a:not(.btn){font-size:15px}}
-@media (max-width:980px){
-  .menu{display:block}
-  .top .nav{display:none}
+# ====================================================================== shared pieces
+ARR = '<span class="arr" aria-hidden="true">→</span>'
+PLAY = '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>'
+ICONS = {
+ 'women': '<circle cx="12" cy="8.5" r="5"/><path d="M12 13.5V21M8.5 18h7"/>',
+ 'gut': '<path d="M7 3v4a4 4 0 0 0 4 4h2a4 4 0 0 1 4 4v1a5 5 0 0 1-5 5H9"/><path d="M17 3v3"/>',
+ 'skin': '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',
+ 'spark': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+ 'screen': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ 'pin': '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ 'ig': '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/>',
+ 'yt': '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.6-2.7z"/>',
+ 'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+ 'info': '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ 'shield': '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ 'chat': '<path d="M4 5h16v11H9l-5 4z"/>',
+ 'brief': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+ 'cap': '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+ 'reel': '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.5h18M8 3l3 5.5M13.5 3l3 5.5M10 12v5l4.3-2.5z"/>',
+ 'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3.5 2.8 3.5 6"/>',
 }
-@media (max-width:820px){
-  .menu{display:block}
-  .top .nav{display:none}
-  .contact-grid{grid-template-columns:1fr;gap:40px}
-  .phero .wrap{padding-top:112px;padding-bottom:56px}
-  .tight{padding-block:60px}
-}
-"""
-css += open('seo/theme.css', encoding='utf-8').read()
-open(f'{OUT}/styles.css', 'w', encoding='utf-8').write(css)
+def ico(n): return f'<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">{ICONS[n]}</svg>'
 
-js = re.search(r'<script>\n\(function\(\)\{\n  var S=window\.SITE.*?</script>', src, re.S).group(0)[len('<script>\n'):-len('</script>')]
-js += """
-document.addEventListener("play",function(e){if(e.target.tagName!=="VIDEO")return;document.querySelectorAll("video").forEach(function(v){if(v!==e.target)v.pause();});},true);
-/* Analytics: GA4 loads only when data/site.json has a ga4Id. Events are pushed to dataLayer either way. */
-window.dataLayer=window.dataLayer||[];
-function gtag(){dataLayer.push(arguments);}
-function track(name,params){try{gtag("event",name,params||{});}catch(e){}}
-(function(){
-  var id=(window.SITE||{}).ga4Id;
-  if(id){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(id);document.head.appendChild(s);
-    gtag("js",new Date());gtag("config",id);}
-  document.addEventListener("click",function(e){
-    var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";
-    if(h.indexOf("mailto:")===0)track("email_click",{link_url:h});
-    else if(/instagram\\.com/.test(h))track("instagram_click",{link_url:h});
-    else if(/youtube\\.com|youtu\\.be/.test(h))track("youtube_click",{link_url:h});
-    else if(/wa\\.me|whatsapp/.test(h))track("whatsapp_click",{link_url:h});
-    else if(/\\.pdf($|\\?)/.test(h))track("file_download",{file_name:h.split("/").pop(),link_url:h,content_type:"media_kit"});
-    if(a.closest(".vid"))track("portfolio_video_click",{link_url:h});
-  });
-})();
-(function(){
-  document.querySelectorAll("form.enq-form").forEach(function(form){
-    var btn=form.querySelector("button[type=submit]"),st=form.querySelector(".enq-status"),label=btn.textContent;
-    form.addEventListener("submit",function(e){
-      e.preventDefault();
-      st.className="enq-status";
-      if(!window.GLODOC_LIVE){st.textContent="Preview only. Enquiries are sent from the live website.";return;}
-      btn.disabled=true;btn.textContent="Sending...";st.textContent="";
-      fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(form)).toString()})
-      .then(function(r){if(!r.ok)throw new Error(r.status);form.reset();st.textContent=form.getAttribute("data-ok")||"Thank you. Your message has been sent and the team will be in touch.";
-        track("generate_lead",{form_name:form.getAttribute("name")});if(form.getAttribute("name")==="partnership")track("partnership_enquiry",{form_name:"partnership"});})
-      .catch(function(){st.className="enq-status err";st.textContent="Your message didn't send. Please try again, or message "+((window.SITE&&SITE.instagramHandle)||"@the.glodoc")+" on Instagram.";})
-      .then(function(){btn.disabled=false;btn.textContent=label;});
-    });
-  });
-})();
-"""
-open(f'{OUT}/app.js', 'w', encoding='utf-8').write(js)
+NAV = [('/about/', 'About'), ('/consultations/', 'Consultations'), ('/health-education/', 'Health Education'),
+       ('/videos/', 'Videos'), ('/brand-partnerships/', 'Partnerships'), ('/media-kit/', 'Media Kit'), ('/contact/', 'Contact')]
 
-# ---------- shared fragments ----------
-LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#4a5c4b"/><path fill="#ffffff" d="M16 5c.7 6.6 3.7 9.6 11 11-7.3 1.4-10.3 4.4-11 11-.7-6.6-3.7-9.6-11-11 7.3-1.4 10.3-4.4 11-11z"/></svg>'
-NAV = [('/about/', 'About'), ('/consultations/', 'Consultations'), ('/health-education/', 'Health education'),
-       ('/videos/', 'Videos'), ('/brand-partnerships/', 'Partnerships'), ('/media-kit/', 'Media kit'), ('/contact/', 'Contact')]
-def header():
-    links = ''.join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    return (f'<div class="top"><div class="wrap"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-v2.webp" alt="THEGLODOC" width="139" height="40"></a>'
-            f'<nav class="nav" aria-label="Main">{links}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a></nav>'
-            f'<details class="menu"><summary aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></summary><nav aria-label="Mobile">{links}<a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a></nav></details>'
-            f'</div></div>')
-FOOT = f'''<footer><div class="wrap">
-<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white-v2.webp" alt="THEGLODOC" width="139" height="40" loading="lazy"></a>
-<p>Health education by Dr. Athmika Prakash.</p>
-<p class="foot-email">Email <a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a></p>
-<p class="foot-email">YouTube <a class="link" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener"><span data-site="youtubeHandle">@The.glodoc</span></a></p>
-<p class="foot-email">Instagram <a class="link" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener"><span data-site="instagramHandle">@the.glodoc</span></a></p></div>
+def header(active=''):
+    cur = lambda h: ' aria-current="page"' if h == active else ''
+    links = ''.join(f'<a href="{h}"{cur(h)}>{t}</a>' for h, t in NAV)
+    mlinks = ''.join(f'<li><a href="{h}"{cur(h)}>{t}<small>0{i + 1}</small></a></li>' for i, (h, t) in enumerate(NAV))
+    return (f'<a class="skip" href="#main">Skip to content</a>\n'
+            f'<header class="site-head"><div class="wrap">'
+            f'<a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-v2.webp" alt="THEGLODOC" width="139" height="40"></a>'
+            f'<nav class="nav-links" aria-label="Main">{links}</nav>'
+            f'<div class="nav-cta"><a class="btn btn-sm" href="/brand-partnerships/">Work with me</a>'
+            f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav"><span class="mb-t">Menu</span><span class="bars" aria-hidden="true"><i></i><i></i></span></button></div>'
+            f'</div></header>\n'
+            f'<div class="mobile-nav" id="mobile-nav" aria-hidden="true" inert><nav aria-label="Mobile"><ul>{mlinks}</ul></nav>'
+            f'<div class="m-foot"><a class="btn" href="/brand-partnerships/#enquiry">Work with Dr. Athmika {ARR}</a>'
+            f'<div class="m-social"><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram</a><a href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">YouTube</a><a href="mailto:{EMAIL}" data-site-mailto="email">Email</a></div></div></div>\n')
+
+FOOT = f'''<footer class="site-foot on-dark"><div class="wrap">
+<div class="foot-top">
+<div class="foot-brand"><a class="logo" href="/" aria-label="THEGLODOC home"><img src="/images/theglodoc-logo-white-v2.webp" alt="THEGLODOC" width="153" height="44" loading="lazy"></a>
+<p class="big">Real health talk, <em>made clear.</em></p>
+<p>Health education by Dr. Athmika Prakash, doctor and certified consultant medical cosmetologist in Kannur, Kerala.</p></div>
 <div class="foot-cols">
-<div><h2>Learn</h2><ul><li><a href="/womens-health/">Women's health</a></li><li><a href="/gut-health/">Gut and everyday health</a></li><li><a href="/skin-and-hair/">Skin and hair</a></li><li><a href="/medical-cosmetology/">Medical cosmetology</a></li><li><a href="/videos/">Videos</a></li></ul></div>
-<div><h2>Work with her</h2><ul><li><a href="/brand-partnerships/">Brand partnerships</a></li><li><a href="/media-kit/">Media kit</a></li><li><a href="/consultations/">Consultations</a></li><li><a href="/contact/">Contact</a></li><li><a href="/about/">About</a></li></ul></div>
-<div><h2>Trust</h2><ul><li><a href="/editorial-policy/">Editorial policy</a></li><li><a href="/medical-disclaimer/">Medical disclaimer</a></li><li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
-</div>
-<div class="fine"><span>Content is for general education and does not replace a medical consultation. In an emergency, contact your nearest hospital.</span><span>© 2026 THEGLODOC</span></div>
+<div><h2>Explore</h2><ul><li><a href="/about/">About</a></li><li><a href="/consultations/">Consultations</a></li><li><a href="/health-education/">Health education</a></li><li><a href="/videos/">Videos</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+<div><h2>Brands</h2><ul><li><a href="/brand-partnerships/">Brand partnerships</a></li><li><a href="/media-kit/">Media kit</a></li><li><a href="/brand-partnerships/#enquiry">Send a brief</a></li><li><a href="/editorial-policy/">Editorial policy</a></li></ul></div>
+<div><h2>Connect</h2><ul><li><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram <span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span></a></li><li><a href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">YouTube <span data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</span></a></li><li><a href="mailto:{EMAIL}" data-site-mailto="email">Email</a></li><li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/medical-disclaimer/">Medical disclaimer</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
+</div></div>
+<svg class="foot-word" viewBox="0 0 1000 190" aria-hidden="true" focusable="false"><text x="0" y="160" textLength="1000" lengthAdjust="spacingAndGlyphs">theglodoc</text></svg>
+<div class="foot-fine"><span>Content is for general education and does not replace a medical consultation. In an emergency, go to your nearest hospital.</span><span>© 2026 THEGLODOC · Dr. Athmika Prakash</span></div>
 </div></footer>'''
 
-PERSON_ID = ROOT + '/#person'
-ORG_ID = ROOT + '/#organization'
-SITE_ID = ROOT + '/#website'
+PERSON_ID, ORG_ID, SITE_ID = ROOT + '/#person', ROOT + '/#organization', ROOT + '/#website'
 person = {
  '@type': 'Person', '@id': PERSON_ID, 'name': 'Dr. Athmika Prakash', 'alternateName': ['Dr Athmika', 'Athmika Prakash'],
  'url': ROOT + '/about/', 'image': ROOT + '/images/dr-athmika-prakash-portrait.jpg',
  'jobTitle': 'Doctor, certified consultant medical cosmetologist and health educator',
- 'description': 'Doctor, certified consultant medical cosmetologist, health educator and content creator sharing clear, everyday health education.',
+ 'description': f'Doctor (BHMS), certified consultant medical cosmetologist, health educator and content creator with {FOL} Instagram followers and {CONS} patient consultations.',
  'email': EMAIL, 'worksFor': {'@id': ORG_ID},
  'address': {'@type': 'PostalAddress', 'addressLocality': 'Kannur', 'addressRegion': 'Kerala', 'addressCountry': 'IN'},
  'knowsAbout': ["Women's health", 'Gut health', 'Hormonal health', 'Skin health', 'Hair health', 'Medical cosmetology', 'Health education'],
@@ -260,24 +183,27 @@ org = {'@type': 'Organization', '@id': ORG_ID, 'name': 'THEGLODOC', 'url': ROOT 
 website = {'@type': 'WebSite', '@id': SITE_ID, 'url': ROOT + '/', 'name': 'THEGLODOC', 'inLanguage': 'en-IN', 'publisher': {'@id': ORG_ID}}
 
 def crumbs_ld(trail):
-    return {'@type': 'BreadcrumbList', 'itemListElement': [
-        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': ROOT + u} for i, (n, u) in enumerate(trail)]}
+    return {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': ROOT + u} for i, (n, u) in enumerate(trail)]}
 
-def head(title, desc, path, extra_ld, og_type='website', preload=''):
+FONT_CSS = ("@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-latin-var.woff2) format('woff2')}"
+            "@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300 700;font-display:swap;src:url(/fonts/cormorant-garamond-italic-latin-var.woff2) format('woff2')}"
+            "@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(/fonts/dm-sans-latin-var.woff2) format('woff2')}")
+
+def head(title, desc, path, ld, og_type='website', preload=''):
     assert len(title) <= 65, (len(title), title)
     assert 70 <= len(desc) <= 160, (len(desc), desc)
     url = ROOT + path
-    graph = {'@context': 'https://schema.org', '@graph': extra_ld}
+    graph = {'@context': 'https://schema.org', '@graph': ld}
     return f'''<!doctype html>
 <html lang="en-IN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(desc, quote=True)}">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#4a5c4b">
+<meta name="theme-color" content="#f8f4ec">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon-v2.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-v2.png">
@@ -286,306 +212,453 @@ def head(title, desc, path, extra_ld, og_type='website', preload=''):
 <meta property="og:site_name" content="THEGLODOC">
 <meta property="og:locale" content="en_IN">
 <meta property="og:type" content="{og_type}">
-<meta property="og:title" content="{html.escape(title, quote=True)}">
-<meta property="og:description" content="{html.escape(desc, quote=True)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{OG_IMG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Dr. Athmika Prakash, doctor and health educator, THEGLODOC">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{html.escape(title, quote=True)}">
-<meta name="twitter:description" content="{html.escape(desc, quote=True)}">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{OG_IMG}">
-<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-latin-var.woff2" crossorigin>
-<style>@font-face{{font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/manrope-latin-var.woff2) format('woff2')}}@font-face{{font-family:'Playfair Display';font-style:italic;font-weight:400 500;font-display:swap;src:url(/fonts/playfair-display-italic-latin-var.woff2) format('woff2')}}</style>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond-latin-var.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-latin-var.woff2" crossorigin>
+<style>{FONT_CSS}</style>
 <link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.className+=" js";window.GLODOC_LIVE=true</script>
 {preload}<script type="application/ld+json">{json.dumps(graph, ensure_ascii=False, separators=(',', ':'))}</script>
-<script>window.GLODOC_LIVE=true</script>
 </head>
 <body>
 '''
 TAIL = '\n<script src="/config.js"></script>\n<script src="/app.js" defer></script>\n</body>\n</html>\n'
 
-def pic(base, alt, w, h, cls='', lazy=True, sizes=None, srcset640=None, prio=False):
-    attrs = f'width="{w}" height="{h}"' + (' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high" decoding="async"')
-    if srcset640:
-        return (f'<picture><source type="image/webp" srcset="/images/{base}-640.webp 640w, /images/{base}.webp 980w" sizes="{sizes}">'
-                f'<img src="/images/{base}.jpg" alt="{html.escape(alt, quote=True)}" {attrs}></picture>')
-    return (f'<picture><source type="image/webp" srcset="/images/{base}.webp"><img src="/images/{base}.jpg" alt="{html.escape(alt, quote=True)}" {attrs}></picture>')
+DISC = (f'<div class="callout">{ico("info")}<p><strong>For general education.</strong> This page is not a diagnosis or personal medical advice, and it does not replace a consultation with a doctor. '
+        'If you are unwell or worried about a symptom, please see a doctor in person. In an emergency, go to the nearest hospital.</p></div>')
 
-DISC = '<p class="note">This page is for general education. It is not a diagnosis or personal medical advice, and it does not replace a consultation with a doctor. If you are unwell or worried about a symptom, please see a doctor in person. In an emergency, go to the nearest hospital.</p>'
+def crumbs(trail):
+    items = ''.join((f'<li><a href="{u}">{esc(n)}</a></li>' if i < len(trail) - 1 else f'<li aria-current="page">{esc(n)}</li>') for i, (n, u) in enumerate(trail))
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
 
-def page_hero(h1, lede, trail):
-    items = ''.join((f'<li><a href="{u}">{n}</a></li>' if i < len(trail) - 1 else f'<li aria-current="page">{n}</li>') for i, (n, u) in enumerate(trail))
-    return (f'<header class="phero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
-            f'<h1>{h1}</h1><p class="lede hero-lede">{lede}</p></div></header>')
+def page_hero(h1, lede, trail, eyebrow='', media='', extra=''):
+    ey = f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''
+    copy = f'<div class="ph-copy">{crumbs(trail)}{ey}<h1>{h1}</h1><p class="lede">{lede}</p>{extra}</div>'
+    if media:
+        return f'<section class="page-hero"><div class="wrap ph-grid">{copy}<div class="ph-media" data-reveal>{media}</div></div></section>'
+    return f'<section class="page-hero"><div class="wrap">{copy}</div></section>'
 
 def webpage_ld(title, desc, path, kind='WebPage'):
     return {'@type': kind, '@id': ROOT + path + '#webpage', 'url': ROOT + path, 'name': title, 'description': desc,
             'isPartOf': {'@id': SITE_ID}, 'about': {'@id': PERSON_ID}, 'inLanguage': 'en-IN', 'dateModified': TODAY,
             'breadcrumb': {'@id': ROOT + path + '#breadcrumb'}}
 
-def write(path, title, desc, hero, body, trail, kind='WebPage', extra=None, og_type='website'):
+def write(path, title, desc, hero, body, trail, kind='WebPage', extra=None, og_type='website', active=None, preload=''):
     ld = [website, org, person, webpage_ld(title, desc, path, kind)]
-    bc = crumbs_ld(trail); bc['@id'] = ROOT + path + '#breadcrumb'
-    ld.append(bc)
+    bc = crumbs_ld(trail); bc['@id'] = ROOT + path + '#breadcrumb'; ld.append(bc)
     if extra: ld += extra
-    out = head(title, desc, path, ld, og_type) + header() + hero + '\n<main>\n' + body + '\n</main>\n' + FOOT + TAIL
-    d = OUT + path
-    os.makedirs(d, exist_ok=True)
-    open(d + 'index.html', 'w', encoding='utf-8').write(out)
+    nav_active = active if active is not None else path
+    out = head(title, desc, path, ld, og_type, preload) + header(nav_active) + '<main id="main">\n' + hero + '\n' + body + '\n</main>\n' + FOOT + TAIL
+    os.makedirs(OUT + path, exist_ok=True)
+    open(OUT + path + 'index.html', 'w', encoding='utf-8').write(out)
 
 def form(name, kind):
+    """kind: contact (consultation/general) or quick (short brand enquiry). Field names are kept from earlier versions."""
     if kind == 'contact':
-        sel = ('<div class="f full"><label for="c-reason">What is your enquiry about?</label><select id="c-reason" name="reason" required>'
+        top = ('<div class="f full"><label for="c-reason">What is your enquiry about?</label><select id="c-reason" name="reason" required>'
                '<option value="">Select one</option><option>A consultation (online or offline)</option><option>A brand partnership</option>'
-               '<option>Media or interview</option><option>Something else</option></select></div>')
-        msg = 'How can we help?'
-        ph = 'Please do not share detailed medical history or reports here. The team will tell you the next step.'
+               '<option>Media or interview</option><option>Something else</option></select></div>'
+               '<div class="f full"><label for="c-mode">Preferred consultation <span>(if relevant)</span></label><select id="c-mode" name="consultation_mode">'
+               '<option value="">Not relevant</option><option>Online</option><option>Offline, in Kannur</option><option>Not sure yet</option></select></div>')
+        msg, ph, pid, btn = 'How can we help?', 'A line or two is enough. Please do not share detailed medical history or reports here.', 'c', 'Send message'
+        ok = 'Thank you. Your message has been sent and the team will reply by email.'
+        extra = ''
     else:
-        sel = ''
-        msg = 'About the product and campaign'
-        ph = 'Product, key message, timeline and anything else she should know.'
-    pid = 'c' if kind == 'contact' else 'p'
-    extra = ''
-    if kind == 'partnership':
-        extra = ('<div class="f"><label for="p-company">Company or brand</label><input id="p-company" name="company" type="text" autocomplete="organization" required></div>'
-                 '<div class="f"><label for="p-type">Type of partnership</label><select id="p-type" name="partnership_type" required><option value="">Select one</option>'
-                 '<option>Instagram Reel</option><option>Instagram Stories</option><option>Content series</option><option>Event or appearance</option><option>Something else</option></select></div>'
-                 '<div class="f"><label for="p-budget">Budget <span>(optional)</span></label><select id="p-budget" name="budget"><option value="">Prefer not to say</option>'
-                 '<option>Under ₹25,000</option><option>₹25,000 to ₹75,000</option><option>₹75,000 to ₹2,00,000</option><option>Above ₹2,00,000</option></select></div>')
-    return f'''<form class="enq-form" name="{name}" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        top = ''
+        extra = ('<div class="f"><label for="q-company">Company or brand</label><input id="q-company" name="company" type="text" autocomplete="organization" required></div>'
+                 '<div class="f"><label for="q-type">Type of enquiry</label><select id="q-type" name="partnership_type" required><option value="">Select one</option>'
+                 + ''.join(f'<option>{x}</option>' for x in ['Product education (skincare, haircare, wellness)', 'Health awareness campaign', 'Health education content', 'Podcast or interview invitation', 'Event or speaking invitation', 'Other']) +
+                 '</select></div>')
+        msg, ph, pid, btn = 'About the campaign', 'Objectives, audience, deliverables and timeline.', 'q', 'Send enquiry'
+        ok = 'Thank you. Your enquiry has been received. The team will reply by email.'
+    return f'''<form class="enq-form" name="{name}" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-ok="{ok}">
 <input type="hidden" name="form-name" value="{name}">
 <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 <div class="f"><label for="{pid}-name">Your name</label><input id="{pid}-name" name="name" type="text" autocomplete="name" required></div>
 <div class="f"><label for="{pid}-email">Email</label><input id="{pid}-email" name="email" type="email" autocomplete="email" required></div>
-{extra}{sel}
+{extra}{top}
 <div class="f full"><label for="{pid}-msg">{msg}</label><textarea id="{pid}-msg" name="message" rows="5" required placeholder="{ph}"></textarea></div>
-<div class="f full enq-actions"><button class="btn" type="submit">Send enquiry</button><p class="enq-status" role="status" aria-live="polite"></p></div>
+<div class="f full enq-actions"><button class="btn" type="submit">{btn} {ARR}</button><p class="enq-status" role="status" aria-live="polite"></p></div>
 </form>'''
 
-def cta_band(text, href, label):
-    return (f'<section class="deep"><div class="wrap tight"><div class="row" style="justify-content:space-between"><h2 style="max-width:22ch">{text}</h2>'
-            f'<a class="btn" href="{href}">{label}</a></div></div></section>')
+def vcard(v, feature=False, tag=True):
+    vid, title, slug, ck, cl = v
+    return (f'<a class="vcard{" feature" if feature else ""}" href="https://www.youtube.com/shorts/{vid}" target="_blank" rel="noopener" data-yt="{vid}" data-title="{esc(title)}" data-cat="{ck}">'
+            f'<span class="frame">{picture("video-" + slug, "Video thumbnail: " + title, "(max-width:560px) 50vw, 260px")}{PLAY}'
+            + (f'<span class="tag">{cl}</span>' if tag else '') + f'</span><span class="vt">{esc(title)}</span><span class="vs">YouTube Short · Watch</span></a>')
 
-def vid_cards(sel=None):
-    out = ''
-    for i, (vid, title, slug) in enumerate(VIDEOS):
-        if sel and vid not in sel: continue
-        out += (f'<a class="vid" href="https://www.youtube.com/shorts/{vid}" target="_blank" rel="noopener">'
-                + pic('video-' + slug, f'Video thumbnail: {title}', 300, 464)
-                + f'<span>{title}</span><em>Watch on YouTube</em></a>')
-    return out
+BV = DATA.get('brandVideos') or []
+def work(b, lazy=True):
+    return (f'<figure class="work" data-reveal><div class="frame" role="button" tabindex="0" aria-label="Play the {esc(b["brand"])} video: {esc(b["title"])}" '
+            f'data-bvideo="/videos/brand/{b["slug"]}.mp4" data-poster="/videos/brand/{b["slug"]}.jpg" data-title="{esc(b["brand"])}: {esc(b["title"])}">'
+            f'<picture><source type="image/webp" srcset="/videos/brand/{b["slug"]}.webp"><img src="/videos/brand/{b["slug"]}.jpg" alt="Still from the {esc(b["brand"])} video: {esc(b["title"])}" width="360" height="640" loading="lazy" decoding="async"></picture>'
+            f'<span class="paid">Paid partnership</span>{PLAY}</div>'
+            f'<figcaption><span class="who">{brand_logo(b["brand"], 18) or esc(b["brand"])}<span class="sr-only">{esc(b["brand"])}</span></span><span class="what">{esc(b["title"])}</span></figcaption></figure>')
 
-# ================= HOMEPAGE =================
+TOPICS = [
+ ('/womens-health/', 'women', "Women's Health", 'dr-athmika-studio-lavender', 'Periods, hormones, checkups and pregnancy myths, explained without embarrassment.'),
+ ('/gut-health/', 'gut', 'Gut & Everyday Health', 'dr-athmika-gut-reel', 'Digestion, routine tests, vitamins and the everyday habits that matter.'),
+ ('/skin-and-hair/', 'skin', 'Skin & Hair', 'dr-athmika-skin-closeup', "What actually works for skin and hair, and what's a myth."),
+ ('/medical-cosmetology/', 'spark', 'Medical Cosmetology', 'dr-athmika-consult-smile', 'What procedures involve, who they suit and what to ask before you decide.'),
+]
+TOPIC_ALT = {'dr-athmika-studio-lavender': "Dr. Athmika Prakash speaking to camera in one of her health videos",
+             'dr-athmika-gut-reel': 'Dr. Athmika Prakash explaining gut health in a video',
+             'dr-athmika-skin-closeup': 'Close-up of Dr. Athmika Prakash touching her cheek while explaining skincare',
+             'dr-athmika-consult-smile': 'Dr. Athmika Prakash in a white coat, smiling, during a skincare explainer'}
+
+def cta_split():
+    return f'''<section class="section tight"><div class="wrap final">
+<div class="cta-panel brand on-dark" data-reveal><div class="stack"><p class="kicker">For brands</p><h2>Have a campaign <em>in mind?</em></h2><p>Doctor-led product education, awareness campaigns and talks, reviewed for accuracy and always disclosed.</p></div>
+<div class="cta-row"><a class="btn btn-light" href="/brand-partnerships/#enquiry">Discuss a Partnership {ARR}</a><a class="tlink" href="/media-kit/">View Media Kit</a></div></div>
+<div class="cta-panel patient" data-reveal style="--d:.1s"><div class="stack"><p class="kicker">For patients</p><h2>Looking to consult with <em>Dr. Athmika?</em></h2><p>Online from wherever you are, or in person in Kannur, Kerala, by appointment.</p></div>
+<div class="cta-row"><a class="btn" href="/consultations/">Explore Consultations {ARR}</a><a class="tlink" href="/contact/#patient">Send an enquiry</a></div></div>
+</div></section>'''
+
+# ====================================================================== HOME
 h_title = 'Dr. Athmika Prakash | Doctor & Health Educator | THEGLODOC'
 h_desc = "Dr. Athmika Prakash is a doctor, skincare and health educator in Kerala sharing clear advice on skin, hair and women's health, and partnering with brands."
-_i = src.index('<div class="top">')
-body = src[_i:src.index('<script>', _i)]
-body = header() + '\n\n' + body[body.index('<header class="hero"'):]
-body = body.replace('<p class="cred">BHMS, FMC · Based in India</p>', '<p class="cred">Dr. Athmika Prakash · BHMS, FMC · Kannur, Kerala</p>')
-body = body.replace('<div class="portrait"><img src="images/portrait.jpg" alt="Portrait of Dr. Athmika Prakash wearing a stethoscope" width="980" height="1280"></div>',
-    '<div class="portrait">' + pic('dr-athmika-prakash-portrait', 'Dr. Athmika Prakash, doctor and health educator, wearing a stethoscope', 980, 1280, lazy=False, sizes='(max-width:820px) 100vw, 540px', srcset640=True) + '</div>')
-# focus areas become links
-for t, href, txt in [("Everyday health", '/gut-health/', 'Gut health, hormones and routine tests.'),
-                     ("Women's health", '/womens-health/', 'Periods, checkups and pregnancy myths.'),
-                     ("Skin and hair", '/skin-and-hair/', "What works, and what's a myth."),
-                     ("Procedures", '/medical-cosmetology/', 'What they are and who they suit.')]:
-    old = f'<div><h3>{t}</h3><p>{txt}</p></div>'
-    assert old in body, t
-    body = body.replace(old, f'<a class="card" href="{href}"><h3>{t}</h3><p>{txt}</p><span class="more">Read more</span></a>')
-body = body.replace('<div class="focus-grid">', '<div class="cards">').replace('.focus-grid', '.cards')
-# videos: webp pictures + link to videos hub
-def vid_swap(m):
-    n = int(m.group(1)); vid, title, slug = VIDEOS[n - 1]
-    return pic('video-' + slug, f'Video thumbnail: {title}', 300, 464)
-body = re.sub(r'<img src="images/video-(\d)\.jpg"[^>]*>', vid_swap, body)
-body = body.replace('<h2>Featured videos.</h2>', '<h2>Featured videos.</h2>')
-body = body.replace('<a class="link" href="https://www.youtube.com/@The.glodoc" data-site-href="youtubeUrl" target="_blank" rel="noopener">More on YouTube</a>\n    </div>',
-                    '<a class="link" href="/videos/">All videos</a>\n    </div>', 1)
-for _o, _n in [('<p class="lede">For health, wellness, skincare and haircare brands. Rates on request.</p>', '<p class="lede">Doctor-led health education for hospitals, health-tech, wellness brands and agencies. Every partnership is reviewed and disclosed.</p>'),
-               ('<div><h3>Instagram Reels</h3><p>A short video explaining what the product does and who it suits.</p></div>', '<div><h3>Awareness campaigns</h3><p>Clear videos on a health topic, screening or habit, for hospitals and public health.</p></div>'),
-               ('<div><h3>Stories</h3><p>A Story set with a link, for launches and offers.</p></div>', '<div><h3>Education series</h3><p>A multi-part series when a topic needs more than one Reel.</p></div>'),
-               ('<div><h3>Series</h3><p>Several videos for products that need more explanation.</p></div>', '<div><h3>Talks and interviews</h3><p>Podcasts, panels, Lives and workshops on everyday health.</p></div>')]:
-    assert _o in body, _o
-    body = body.replace(_o, _n)
-body = body.replace('<a class="btn ghost" href="#enquiry">Send an enquiry</a>', '<a class="btn ghost" href="/brand-partnerships/#enquiry">Send a partnership enquiry</a> <a class="link" href="/media-kit/">View the media kit</a>')
-body = body.replace('<a class="btn" href="https://www.instagram.com/the.glodoc/" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a>\n        <div class="ig-count">',
-                    '<a class="btn" href="https://www.instagram.com/the.glodoc/" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a>\n        <div class="ig-count">')
-body = body.replace('<h2>Available for online and offline consultations.</h2>', '<h2>Available for online and offline consultations.</h2>\n      <p><a class="link" href="/consultations/">How consultations work</a></p>', 1)
-# form: replace id-based single form with class-based (names kept)
-body = body.replace('id="partnership-form" ', '')
-# homepage quick form gets its own Netlify form name (the full form on /brand-partnerships/ is "partnership")
-for _o, _n in [('name="partnership" method="POST"', 'name="partnership-quick" method="POST" data-ok="Thank you. Your enquiry has been received. The team will reply by email."'),
-               ('<input type="hidden" name="form-name" value="partnership">', '<input type="hidden" name="form-name" value="partnership-quick">'),
-               ('<p class="lede">Tell us about your brand and campaign.</p>', '<p class="lede">Tell us about your organisation and campaign. For a detailed brief, use the <a class="link" href="/brand-partnerships/#enquiry">full partnership form</a>. Patients, please use the <a class="link" href="/contact/">contact page</a>.</p>'),
-               ('<label for="f-type">Type of partnership</label>', '<label for="f-type">Type of enquiry</label>'),
-               ('<option>Instagram Reel</option>\n          <option>Instagram Stories</option>\n          <option>Content series</option>\n          <option>Event or appearance</option>\n          <option>Something else</option>',
-                '<option>Health awareness campaign</option>\n          <option>Health education content</option>\n          <option>Podcast or interview invitation</option>\n          <option>Event or speaking invitation</option>\n          <option>Product education (wellness, skincare, haircare)</option>\n          <option>Other</option>'),
-               ('<option value="">Prefer not to say</option>\n          <option>Under ₹25,000</option>\n          <option>₹25,000 to ₹75,000</option>\n          <option>₹75,000 to ₹2,00,000</option>\n          <option>Above ₹2,00,000</option>',
-                '<option value="">Prefer to discuss</option>\n          <option>Under ₹50,000</option>\n          <option>₹50,000 to ₹1,50,000</option>\n          <option>₹1,50,000 to ₹5,00,000</option>\n          <option>Above ₹5,00,000</option>\n          <option>AED budget (discuss)</option>'),
-               ('<label for="f-msg">About the product and campaign</label>', '<label for="f-msg">About the campaign</label>'),
-               ('placeholder="Product, key message, timeline and anything else she should know."', 'placeholder="Objectives, audience, deliverables and timeline."')]:
-    assert _o in body, _o
-    body = body.replace(_o, _n)
-body = body.replace('<button class="btn" id="f-submit" type="submit">', '<button class="btn" type="submit">').replace('<p class="enq-status" id="f-status"', '<p class="enq-status"')
-body = re.sub(r'<footer>.*?</footer>', FOOT, body, flags=re.S)
-body = body.replace('<main>', '<main>')
-exec(open('seo/home_v2.py', encoding='utf-8').read())  # homepage v2 layout
-hp_ld = [website, org, person,
-         {'@type': 'ProfilePage', '@id': ROOT + '/#webpage', 'url': ROOT + '/', 'name': h_title, 'description': h_desc, 'inLanguage': 'en-IN',
-          'isPartOf': {'@id': SITE_ID}, 'mainEntity': {'@id': PERSON_ID}, 'dateModified': TODAY}]
-preload = '<link rel="preload" as="image" type="image/webp" href="/images/dr-athmika-prakash-portrait-640.webp" imagesrcset="/images/dr-athmika-prakash-portrait-640.webp 640w, /images/dr-athmika-prakash-portrait.webp 980w" imagesizes="(max-width:820px) 100vw, 540px" fetchpriority="high">\n'
-home = head(h_title, h_desc, '/', hp_ld, preload=preload) + body + TAIL
-assert 'images/portrait.jpg' not in home and 'images/video-1.jpg' not in home
+fol_li = f'<li><strong data-site="instagramFollowers">{esc(FOL)}</strong><span>Instagram followers</span></li>' if FOL else ''
+RING = ('<div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="rp" d="M60,60 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs>'
+        '<text><textPath href="#rp" textLength="296" lengthAdjust="spacing">Health · Wellness · You ·</textPath></text></svg>'
+        '<img src="/images/theglodoc-mark-128.webp" alt="" width="44" height="44"></div>')
+hero = f'''<section class="hero" id="top"><div class="wrap hero-grid">
+<div class="hero-copy">
+<p class="eyebrow">Doctor · Medical cosmetologist · Health educator</p>
+<h1><span class="line">Real health talk.</span> <span class="line">With <em class="nm">Dr. Athmika.</em></span></h1>
+<p class="lede">Clear, everyday health education on women's health, gut health, skin and hair, from a doctor and certified consultant medical cosmetologist in Kannur, Kerala.</p>
+<div class="cta-row"><a class="btn" href="/brand-partnerships/">Work With Dr. Athmika {ARR}</a><a class="btn btn-ghost" href="/health-education/">Explore Health Content</a></div>
+<ul class="cred-row">{fol_li}<li><strong class="bignum" data-site="consultations">{esc(CONS)}</strong><span>patient consultations</span></li><li><strong>BHMS · FMC</strong><span>Fellowship, ILAMED</span></li></ul>
+</div>
+<div class="hero-media">
+<div class="frame arch">{picture('dr-athmika-prakash-portrait', 'Dr. Athmika Prakash, doctor and health educator, wearing a stethoscope', '(max-width:860px) 92vw, 520px', eager=True)}</div>
+<a class="handle-tag" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener"><span class="dot">{ico("ig")}</span><span><span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span>{f'<small><span data-site="instagramFollowers">{esc(FOL)}</span> followers</small>' if FOL else ''}</span></a>
+{RING}
+</div>
+</div></section>'''
+
+_past = DATA.get('pastCollaborations') or []
+brandstrip = (f'<section class="brandstrip" aria-label="Brands Dr. Athmika has worked with"><div class="wrap"><p class="label">Selected brand collaborations</p>{brand_marquee(_past)}</div></section>') if _past else ''
+
+intro = f'''<section class="section" id="about"><div class="wrap intro-grid">
+<div class="intro-media" data-reveal>
+<div class="frame main">{picture('dr-athmika-candid-smile', 'Dr. Athmika Prakash smiling in natural light', '(max-width:860px) 80vw, 520px')}</div>
+<div class="frame sub">{picture('dr-athmika-white-coat', 'Dr. Athmika Prakash in a white coat, explaining skincare to camera', '(max-width:860px) 40vw, 240px')}</div>
+</div>
+<div class="intro-copy" data-reveal style="--d:.1s">
+<p class="eyebrow">Meet Dr. Athmika</p>
+<h2>The doctor behind <em>the content.</em></h2>
+<p class="big">Dr. Athmika Prakash explains everyday health in plain language, so you know what is common, what deserves attention and when to see a doctor.</p>
+<p>Based in Kannur, Kerala, she has completed {esc(CONS)} patient consultations, online and offline, and shares short health videos on Instagram and YouTube as THEGLODOC.</p>
+<ul class="quals">
+<li><b>BHMS</b><span>Bachelor of Homoeopathic Medicine and Surgery</span></li>
+<li><b>FMC</b><span>Fellowship in Medical Cosmetology, ILAMED</span></li>
+<li><b>CCMC</b><span>Certified Consultant Medical Cosmetologist</span></li>
+<li><b data-site="consultations">{esc(CONS)}</b><span>Patient consultations, online and offline</span></li>
+</ul>
+<div class="socials"><a class="chip-link" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">{ico("ig")}Instagram <em data-site="instagramHandle">{esc(DATA["instagramHandle"])}</em></a><a class="chip-link" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">{ico("yt")}YouTube <em data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</em></a></div>
+<a class="tlink" href="/about/">Read her story {ARR}</a>
+</div>
+</div></section>'''
+
+def topic_item(i, t):
+    h, ic, name, img, d = t
+    return (f'<a class="topic" href="{h}" data-reveal style="--d:{(i % 2) * .08}s"><span class="frame">{picture(img, TOPIC_ALT[img], "(max-width:860px) 86vw, 46vw")}</span>'
+            f'<span class="meta"><span class="top"><span class="num">0{i + 1}</span><h3>{name}</h3></span><p>{d}</p><span class="tlink">Explore {ARR}</span></span></a>')
+topics = f'''<section class="section bg-cream" id="topics"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">Health education</p><h2>Four subjects, <em>explained clearly.</em></h2><p class="lede">Everyday questions, answered in plain language, with no quick fixes and no guaranteed results.</p></div>
+<a class="btn btn-ghost" href="/health-education/">All health topics {ARR}</a></div>
+<div class="topics">{''.join(topic_item(i, t) for i, t in enumerate(TOPICS))}</div>
+</div></section>'''
+
+videos = f'''<section class="section" id="videos"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">Watch</p><h2>Featured <em>videos.</em></h2><p class="lede">Short, honest explainers from her YouTube channel.</p></div>
+<a class="btn btn-ghost" href="/videos/">Explore all videos {ARR}</a></div>
+<div class="vgrid scroller">{''.join(vcard(v) for v in VIDEOS)}</div>
+</div></section>'''
+
+FORMATS_SHORT = ['Doctor-explained product Reels', 'Ingredient and routine explainers', 'Health awareness campaigns', 'Educational content series',
+                 'Launch Story sets', 'Podcasts and interviews', 'Events and speaking']
+partner = f'''<section class="section bg-forest on-dark partner" id="partnerships"><div class="wrap partner-grid">
+<div class="partner-copy" data-reveal>
+<p class="eyebrow">Brand partnerships</p>
+<h2>Let's create something <em>meaningful</em> together.</h2>
+<p class="lede">Doctor-led health and beauty conversations that make brands more meaningful to their audiences.</p>
+<ol class="formats">{''.join(f'<li>{x}</li>' for x in FORMATS_SHORT)}</ol>
+<div class="cta-row"><a class="btn btn-light" href="/brand-partnerships/">Explore Brand Partnerships {ARR}</a><a class="btn btn-line-light" href="/media-kit/">View Media Kit</a></div>
+<p class="small" style="color:var(--on-dark-muted)">Every paid collaboration is reviewed for accuracy and labelled as a paid partnership.</p>
+</div>
+<div class="showcase">{''.join(work(b) for b in BV[:4])}</div>
+</div></section>'''
+
+consult = f'''<section class="section" id="consultations"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">Consultations</p><h2>Talk to Dr. Athmika, <em>your way.</em></h2><p class="lede">Online from wherever you are, or in person in Kannur, Kerala. Fees and availability are shared when you enquire.</p></div>
+<a class="btn" href="/consultations/">Explore Consultations {ARR}</a></div>
+<div class="duo">
+<div class="cmode online" data-reveal><span class="glyph">{ico("screen")}</span><p class="kicker">Online consultation</p><h3>Consult from <em>wherever you are.</em></h3><p>For health, skin and hair questions that can be discussed and guided without a physical examination.</p>
+<ul><li>Everyday, women's, skin and hair health</li><li>No travel needed</li><li>You may be asked to visit in person if an examination is needed</li></ul></div>
+<div class="cmode offline" data-reveal style="--d:.1s"><span class="glyph">{ico("pin")}</span><p class="kicker">Offline consultation</p><h3>Meet in person <em>in Kannur.</em></h3><p>Meet in person in Kannur, Kerala, by appointment, when a concern needs to be examined.</p>
+<ul><li>For concerns that need an examination</li><li>Talk through whether a procedure suits you</li><li>Where and when are shared when you enquire</li></ul></div>
+</div></div></section>'''
+
+GAL = DATA.get('instagramGallery') or []
+for i, g in enumerate(GAL):
+    make_img(g['image'], f'ig-{i + 1}', [320])
+ig_tiles = ''.join(f'<a class="ig-tile" href="{esc(g.get("url") or IG)}" target="_blank" rel="noopener" data-reveal style="--d:{i * .05:.2f}s">{picture(f"ig-{i + 1}", "Instagram Reel: " + g["caption"], "(max-width:560px) 33vw, 200px")}<span class="reel">{ico("reel")}</span><span class="cap">{esc(g["caption"])}</span></a>' for i, g in enumerate(GAL))
+instagram = f'''<section class="section bg-cream" id="instagram"><div class="wrap">
+<div class="ig-head"><div class="stack" style="gap:14px"><p class="eyebrow">On Instagram</p><p class="ig-handle"><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">@the.<em>glodoc</em></a></p></div>
+<div class="ig-meta">{f'<p class="count"><span data-site="instagramFollowers">{esc(FOL)}</span><small>followers on Instagram</small></p>' if FOL else ''}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram {ARR}</a></div></div>
+<div class="ig-grid">{ig_tiles}</div>
+</div></section>''' if GAL else ''
+
+FAQS = [('Is the content on THEGLODOC medical advice?', 'No. The videos and pages are general health education. For a diagnosis or treatment, consult a doctor in person or book a consultation.'),
+        ('Does Dr. Athmika offer consultations?', 'Yes, both online and offline. The <a class="link" href="/consultations/">consultations page</a> explains how they work.'),
+        ('What are her qualifications?', 'BHMS (Bachelor of Homoeopathic Medicine and Surgery), a Fellowship in Medical Cosmetology (FMC) from ILAMED, and certification as a consultant medical cosmetologist.'),
+        ('What topics does she cover?', "Women's health, gut and everyday health, skin and hair, and medical cosmetology, with new videos on Instagram and YouTube."),
+        ('How can brands and hospitals work with her?', 'Use the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a> or the <a class="link" href="/media-kit/">media kit</a>. Every partnership is disclosed, and she does not endorse prescription medicines or medical devices.')]
+def faq_list(items):
+    return '<div class="faq-list">' + ''.join(f'<details class="faq"><summary>{q}<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>{a}</p></div></details>' for q, a in items) + '</div>'
+faq = f'''<section class="section" id="faq"><div class="wrap faq-grid">
+<div class="shead" data-reveal><p class="eyebrow">FAQ</p><h2>Common <em>questions.</em></h2><p class="lede">Something else on your mind? <a class="link" href="/contact/">Get in touch</a>.</p></div>
+<div data-reveal style="--d:.1s">{faq_list(FAQS)}</div>
+</div></section>'''
+
+home_ld = [website, org, person, {'@type': 'ProfilePage', '@id': ROOT + '/#webpage', 'url': ROOT + '/', 'name': h_title, 'description': h_desc, 'inLanguage': 'en-IN',
+           'isPartOf': {'@id': SITE_ID}, 'mainEntity': {'@id': PERSON_ID}, 'dateModified': TODAY},
+           {'@type': 'FAQPage', '@id': ROOT + '/#faq', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}} for q, a in FAQS]}]
+W0 = IMG['dr-athmika-prakash-portrait'][2]
+preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{", ".join(f"/images/dr-athmika-prakash-portrait-{w}.webp {w}w" for w in W0)}" '
+           'imagesizes="(max-width:860px) 92vw, 520px" fetchpriority="high">\n')
+home = (head(h_title, h_desc, '/', home_ld, preload=preload) + header('/') + '<main id="main">\n'
+        + '\n'.join([hero, brandstrip, intro, topics, videos, partner, consult, instagram, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
 open(OUT + '/index.html', 'w', encoding='utf-8').write(home)
 
-# ================= ABOUT =================
+# ====================================================================== ABOUT
 t = [('Home', '/'), ('About', '/about/')]
-about_body = f'''<section><div class="wrap tight"><div class="prose">
-<h2>Who she is</h2>
-<p>Dr. Athmika Prakash is a doctor, certified consultant medical cosmetologist and health educator based in Kannur, Kerala. She shares clear, everyday health education through short videos on Instagram and YouTube under the name THEGLODOC.</p>
+about_hero = page_hero('The doctor behind <em>THEGLODOC.</em>',
+    'Dr. Athmika Prakash is a doctor, certified consultant medical cosmetologist, health educator and content creator based in Kannur, Kerala.', t, 'About',
+    f'<div class="frame arch">{picture("dr-athmika-prakash-portrait", "Portrait of Dr. Athmika Prakash wearing a stethoscope", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
+    f'<div class="ph-stats">{f"<span class=pill><b data-site=instagramFollowers>{esc(FOL)}</b> Instagram followers</span>" if FOL else ""}<span class="pill"><b>{esc(CONS)}</b> consultations</span><span class="pill"><b>BHMS · FMC</b></span></div>')
+about_body = f'''<section class="section"><div class="wrap split center">
+<div class="intro-media" data-reveal><div class="frame main">{picture('dr-athmika-candid-smile', 'Dr. Athmika Prakash smiling in natural light', '(max-width:860px) 80vw, 520px')}</div>
+<div class="frame sub">{picture('dr-athmika-white-coat', 'Dr. Athmika Prakash in a white coat during a video', '(max-width:860px) 40vw, 240px')}</div></div>
+<div class="stack" data-reveal style="--d:.1s"><p class="eyebrow">Her story</p><h2>Health advice you can <em>actually use.</em></h2>
+<p class="big serif" style="font-size:clamp(23px,2.1vw,29px);line-height:1.35;color:var(--charcoal)">She shares clear, everyday health education through short videos on Instagram and YouTube under the name THEGLODOC.</p>
 <p>Her work focuses on questions people ask every day: women's health, gut and general health, skin and hair, and what medical cosmetology procedures involve and who they suit.</p>
-<h2>Qualifications</h2>
-<ul><li><strong>BHMS</strong>, Bachelor of Homoeopathic Medicine and Surgery</li><li><strong>FMC</strong>, Fellowship in Medical Cosmetology, ILAMED</li><li><strong>Certified Consultant Medical Cosmetologist</strong></li></ul>
-<h2>Experience</h2>
-<ul><li><strong>4,000+</strong> patient consultations completed, online and offline</li><li>Health educator and content creator on <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">Instagram</a> (<span data-site="instagramFollowers">{ST["instagramFollowers"]}</span> followers) and <a href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl">YouTube</a></li></ul>
-<h2>What she covers</h2>
-<ul><li><a href="/womens-health/">Women's health</a>: periods, hormones, checkups and pregnancy myths</li><li><a href="/gut-health/">Gut and everyday health</a>: digestion, routine tests and common deficiencies</li><li><a href="/skin-and-hair/">Skin and hair</a>: common concerns, myths and what to ask a doctor</li><li><a href="/medical-cosmetology/">Medical cosmetology</a>: what procedures are and who they suit</li></ul>
-<h2>Work with her</h2>
-<p>Patients can <a href="/consultations/">enquire about a consultation</a>. Hospitals, health brands and agencies can read about <a href="/brand-partnerships/">brand partnerships</a> or see the <a href="/media-kit/">media kit</a>. Everyone can <a href="/videos/">watch her videos</a> or follow along on Instagram.</p>
-{DISC}
+<p>Years of real conversations with patients, {esc(CONS)} consultations online and offline, shape what she explains and how she explains it: plainly, honestly, and without promising results.</p>
+<div class="socials"><a class="chip-link" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">{ico("ig")}Instagram <em data-site="instagramHandle">{esc(DATA["instagramHandle"])}</em></a><a class="chip-link" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">{ico("yt")}YouTube <em data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</em></a></div>
 </div></div></section>
-{cta_band('Questions about a consultation or collaboration?', '/contact/', 'Contact')}'''
+<section class="section bg-white"><div class="wrap split">
+<div class="shead" data-reveal><p class="eyebrow">Qualifications</p><h2>Training and <em>experience.</em></h2><p class="lede">Verified credentials, listed exactly as they are held.</p></div>
+<div data-reveal style="--d:.1s"><ul class="quals">
+<li><b>BHMS</b><span>Bachelor of Homoeopathic Medicine and Surgery</span></li>
+<li><b>FMC</b><span>Fellowship in Medical Cosmetology, ILAMED</span></li>
+<li><b>CCMC</b><span>Certified Consultant Medical Cosmetologist</span></li>
+<li><b>{esc(CONS)}</b><span>Patient consultations completed, online and offline</span></li>
+<li><b>Creator</b><span>Health educator on <a class="link" href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">Instagram</a>{f' (<span data-site="instagramFollowers">{esc(FOL)}</span> followers)' if FOL else ''} and <a class="link" href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl">YouTube</a></span></li>
+</ul></div></div></section>
+<section class="section bg-cream"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">What she covers</p><h2>Four content <em>pillars.</em></h2></div><a class="btn btn-ghost" href="/health-education/">Health education {ARR}</a></div>
+<div class="topic-cards">{''.join(f'<a class="tcard" href="{h}" data-reveal style="--d:{i * .06:.2f}s"><span class="frame">{picture(img, TOPIC_ALT[img], "(max-width:560px) 45vw, 280px")}</span><h3>{n}</h3><p>{d}</p></a>' for i, (h, ic, n, img, d) in enumerate(TOPICS))}</div>
+</div></section>
+<section class="section"><div class="wrap split">
+<div class="shead" data-reveal><p class="eyebrow">How she works</p><h2>Education first, <em>always.</em></h2></div>
+<ul class="ticks" data-reveal style="--d:.1s"><li>Content explains health in general terms. It is not a diagnosis or a treatment plan for any individual.</li><li>No guaranteed results, and no sensational claims.</li><li>Every paid partnership is reviewed for accuracy and clearly disclosed.</li><li>No endorsement of prescription medicines or medical devices.</li><li>Read the <a class="link" href="/editorial-policy/">editorial policy</a> and <a class="link" href="/medical-disclaimer/">medical disclaimer</a>.</li></ul>
+</div></section>
+{cta_split()}'''
 write('/about/', 'About Dr. Athmika Prakash | Doctor & Health Educator',
       'Dr. Athmika Prakash is a doctor, certified consultant medical cosmetologist and health educator in Kerala, sharing clear everyday health education as THEGLODOC.',
-      page_hero('About Dr. Athmika Prakash', 'Doctor, certified consultant medical cosmetologist, health educator and content creator.', t),
-      about_body, t, kind='ProfilePage', extra=None)
+      about_hero, about_body, t, kind='ProfilePage')
 
-# ================= CONSULTATIONS =================
+# ====================================================================== CONSULTATIONS
 t = [('Home', '/'), ('Consultations', '/consultations/')]
-c_body = f'''<section><div class="wrap tight"><div class="prose">
-<ul class="fact-list" style="max-width:none"><li><strong data-site="consultations">4,000+</strong><span>patient consultations completed</span></li><li><strong>Online</strong><span>from wherever you are</span></li><li><strong>Offline</strong><span>in person, by appointment</span></li></ul>
-<h2>Online consultation</h2>
-<p>Speak with Dr. Athmika remotely about a health, skin or hair concern. It suits questions that can be discussed and guided without a physical examination.</p>
-<h2>Offline consultation</h2>
-<p>Meet Dr. Athmika in person when a concern needs to be examined. Details of where and when are shared when you enquire.</p>
-<h2>What you can discuss</h2>
-<ul><li>Everyday health questions and routine checks</li><li>Women's health concerns</li><li>Skin and hair concerns</li><li>Medical cosmetology procedures: what they involve and whether they suit you</li></ul>
-<h2>Limits of online consultation</h2>
-<ul><li>A video or phone call cannot replace a physical examination or tests. You may be asked to visit in person, or to see another specialist.</li><li>It is not for emergencies. If you have severe symptoms, go to the nearest hospital.</li><li>Please do not rely on videos or website content as personal medical advice.</li></ul>
-<h2>How to enquire</h2>
-<ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px"><li>Send an enquiry on the <a href="/contact/">contact page</a>, or message <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">@the.glodoc</a> on Instagram.</li><li>Tell us whether you prefer online or offline, and what you would like to discuss in a line or two.</li><li>The team replies with availability and the next step. Fees are shared on enquiry.</li></ol>
-{DISC}
+c_hero = page_hero('Consultations with <em>Dr. Athmika.</em>', "Online and offline consultations for everyday health, women's health, skin and hair.", t, 'Consultations',
+    f'<div class="frame">{picture("dr-athmika-consult-smile", "Dr. Athmika Prakash in a white coat, smiling", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
+    f'<div class="cta-row"><a class="btn" href="/contact/#patient">Send an enquiry {ARR}</a><span class="pill"><b data-site="consultations">{esc(CONS)}</b> consultations completed</span></div>')
+c_body = f'''<section class="section tight"><div class="wrap">
+<div class="duo">
+<div class="cmode online" data-reveal><span class="glyph">{ico("screen")}</span><p class="kicker">Online consultation</p><h3>Consult from <em>wherever you are.</em></h3><p>Speak with Dr. Athmika remotely about a health, skin or hair concern. It suits questions that can be discussed and guided without a physical examination.</p></div>
+<div class="cmode offline" data-reveal style="--d:.1s"><span class="glyph">{ico("pin")}</span><p class="kicker">Offline consultation</p><h3>Meet in person <em>in Kannur.</em></h3><p>Meet Dr. Athmika in person in Kannur, Kerala, by appointment, when a concern needs to be examined. Details of where and when are shared when you enquire.</p></div>
 </div></div></section>
-{cta_band('Ready to book a consultation?', '/contact/', 'Send an enquiry')}'''
+<section class="section bg-white"><div class="wrap">
+<div class="shead"><p class="eyebrow">Online or offline?</p><h2>Which one <em>suits you.</em></h2></div>
+<table class="compare" data-reveal><thead><tr><th scope="col"><span class="sr-only">Detail</span></th><th scope="col">Online</th><th scope="col">Offline</th></tr></thead><tbody>
+<tr><th scope="row">Best for</th><td data-h="Online">Questions that can be guided without a physical examination</td><td data-h="Offline">Concerns that need to be examined in person</td></tr>
+<tr><th scope="row">Where</th><td data-h="Online">From wherever you are</td><td data-h="Offline">Kannur, Kerala, by appointment</td></tr>
+<tr><th scope="row">Booking</th><td data-h="Online">Enquire first; the team replies with availability</td><td data-h="Offline">Enquire first; the team replies with availability and location details</td></tr>
+<tr><th scope="row">Fees</th><td data-h="Online">Shared on enquiry</td><td data-h="Offline">Shared on enquiry</td></tr>
+<tr><th scope="row">Good to know</th><td data-h="Online">You may be asked to visit in person, or to see another specialist</td><td data-h="Offline">Location details are shared when you enquire</td></tr>
+</tbody></table>
+</div></section>
+<section class="section"><div class="wrap split">
+<div class="shead" data-reveal><p class="eyebrow">What you can discuss</p><h2>Everyday concerns, <em>taken seriously.</em></h2></div>
+<div class="cards" data-reveal style="--d:.1s">
+<div class="card"><span class="ix">{ico("gut")}</span><h3>Everyday health</h3><p>Everyday health questions and routine checks.</p></div>
+<div class="card"><span class="ix">{ico("women")}</span><h3>Women's health</h3><p>Periods, hormones, checkups and common concerns.</p></div>
+<div class="card"><span class="ix">{ico("skin")}</span><h3>Skin and hair</h3><p>Skin and hair concerns, and what to try first.</p></div>
+<div class="card"><span class="ix">{ico("spark")}</span><h3>Medical cosmetology</h3><p>What a procedure involves and whether it suits you.</p></div>
+</div></div></section>
+<section class="section bg-forest on-dark"><div class="wrap">
+<div class="shead"><p class="eyebrow">How to enquire</p><h2>Three simple <em>steps.</em></h2></div>
+<ol class="steps">
+<li><h3>Send an enquiry</h3><p>Use the <a class="link" href="/contact/#patient">contact form</a>, or message <a class="link" href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">@the.glodoc</a> on Instagram.</p></li>
+<li><h3>Tell us a little</h3><p>Say whether you prefer online or offline, and what you would like to discuss, in a line or two.</p></li>
+<li><h3>Hear back</h3><p>The team replies with availability and the next step. Fees are shared on enquiry.</p></li>
+</ol></div></section>
+<section class="section"><div class="wrap split">
+<div class="shead" data-reveal><p class="eyebrow">Please note</p><h2>Limits of <em>online consultation.</em></h2></div>
+<div class="stack" data-reveal style="--d:.1s"><ul class="ticks cross"><li>A video or phone call cannot replace a physical examination or tests. You may be asked to visit in person, or to see another specialist.</li><li>It is not for emergencies. If you have severe symptoms, go to the nearest hospital.</li><li>Please do not rely on videos or website content as personal medical advice.</li></ul>{DISC}
+<div class="cta-row"><a class="btn" href="/contact/#patient">Send an enquiry {ARR}</a><a class="tlink" href="mailto:{EMAIL}" data-site-mailto="email">Or email the team</a></div></div>
+</div></section>'''
 write('/consultations/', 'Online & Offline Consultation | Dr. Athmika Prakash',
       'Consult Dr. Athmika Prakash, a doctor and certified consultant medical cosmetologist, online or in person. 4,000+ consultations completed. See how to enquire.',
-      page_hero('Consultations with Dr. Athmika', 'Online and offline consultations for everyday health, women\'s health, skin and hair.', t),
-      c_body, t)
+      c_hero, c_body, t)
 
-# ================= HEALTH EDUCATION HUB =================
+# ====================================================================== HEALTH EDUCATION HUB
 t = [('Home', '/'), ('Health education', '/health-education/')]
-he_body = f'''<section><div class="wrap tight">
-<div class="prose" style="margin-bottom:40px"><p>Dr. Athmika explains health in short, clear videos. This section brings her topics together so you can find what you are looking for.</p></div>
-<div class="cards">
-<a class="card" href="/womens-health/"><h3>Women's health</h3><p>Periods, hormones, checkups and pregnancy myths.</p><span class="more">Read more</span></a>
-<a class="card" href="/gut-health/"><h3>Gut and everyday health</h3><p>Digestion, routine tests, vitamins and thyroid.</p><span class="more">Read more</span></a>
-<a class="card" href="/skin-and-hair/"><h3>Skin and hair</h3><p>Common concerns, myths and when to see a doctor.</p><span class="more">Read more</span></a>
-<a class="card" href="/medical-cosmetology/"><h3>Medical cosmetology</h3><p>What procedures are and who they suit.</p><span class="more">Read more</span></a>
-</div></div></section>
-<section class="tint"><div class="wrap tight"><div class="vids-head"><h2>Watch</h2><a class="link" href="/videos/">All videos</a></div><div class="vids grid">{vid_cards()}</div></div></section>
-{cta_band('Have a question for Dr. Athmika?', '/contact/', 'Get in touch')}'''
+he_hero = page_hero('Health education, <em>explained clearly.</em>', "Women's health, gut and everyday health, skin and hair, and medical cosmetology. Short, clear and honest.", t, 'Health education')
+he_body = f'''<section class="section tight"><div class="wrap">
+<div class="topics">{''.join(topic_item(i, x) for i, x in enumerate(TOPICS))}</div>
+</div></section>
+<section class="section bg-cream"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">Watch</p><h2>Latest <em>videos.</em></h2></div><a class="btn btn-ghost" href="/videos/">All videos {ARR}</a></div>
+<div class="vgrid scroller">{''.join(vcard(v) for v in VIDEOS)}</div></div></section>
+<section class="section tight"><div class="wrap narrow">{DISC}</div></section>
+{cta_split()}'''
 write('/health-education/', "Health Education by Dr. Athmika | Women's, Gut, Skin",
       "Clear health education from Dr. Athmika Prakash: women's health, gut and everyday health, skin and hair, and medical cosmetology. Watch her videos.",
-      page_hero('Health education, explained clearly', "Women's health, gut and everyday health, skin and hair, and medical cosmetology.", t),
-      he_body, t, kind='CollectionPage')
+      he_hero, he_body, t, kind='CollectionPage')
 
-# ================= TOPIC HUBS =================
-def topic(path, title, desc, name, h1, lede, intro, questions, vsel, related):
-    t = [('Home', '/'), ('Health education', '/health-education/'), (name, path)]
+# ====================================================================== TOPIC PAGES
+def topic(path, title, desc, name, h1, lede, img, intro, questions, vsel, related):
+    tr = [('Home', '/'), ('Health education', '/health-education/'), (name, path)]
+    hero = page_hero(h1, lede, tr, 'Health education',
+                     f'<div class="frame">{picture(img, TOPIC_ALT[img], "(max-width:860px) 92vw, 420px", eager=True)}</div>')
     qs = ''.join(f'<li>{q}</li>' for q in questions)
-    rel = ''.join(f'<li><a href="{h}">{n}</a></li>' for h, n in related)
-    vids = f'<section class="tint"><div class="wrap tight"><div class="vids-head"><h2>Related videos</h2><a class="link" href="/videos/">All videos</a></div><div class="vids grid">{vid_cards(vsel)}</div></div></section>' if vsel else ''
-    b = f'''<section><div class="wrap tight"><div class="prose">
+    rel_cards = ''.join(f'<a class="tcard" href="{h}"><span class="frame">{picture(im, TOPIC_ALT[im], "(max-width:560px) 45vw, 280px")}</span><h3>{n}</h3><p>{d}</p></a>'
+                        for h, ic, n, im, d in TOPICS if h in [r[0] for r in related])
+    vids = ''.join(vcard(v, tag=False) for v in VIDEOS if v[0] in (vsel or []))
+    toc = [('overview', 'Overview'), ('questions', 'Questions covered')] + ([('watch', 'Watch')] if vids else []) + [('next', 'Next steps')]
+    body = f'''<section class="section tight"><div class="wrap article">
+<aside class="toc" aria-label="On this page"><p class="t">On this page</p><ol>{''.join(f'<li><a href="#{a}">{b}</a></li>' for a, b in toc)}</ol></aside>
+<article class="prose">
+<div class="byline"><img src="/images/dr-athmika-prakash-portrait-480.webp" alt="" width="48" height="48" loading="lazy"><span><strong>Dr. Athmika Prakash</strong>BHMS, FMC · Certified Consultant Medical Cosmetologist</span></div>
+<h2 id="overview">Overview</h2>
 {intro}
-<h2>Questions this section covers</h2><ul>{qs}</ul>
+<h2 id="questions">Questions this section covers</h2>
+<ol class="qlist">{qs}</ol>
 <p>Dr. Athmika's articles on these questions are written and reviewed by her before they are published here. In the meantime you can <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">follow her on Instagram</a> or <a href="/consultations/">enquire about a consultation</a>.</p>
-<h2>Also explore</h2><ul>{rel}</ul>
+{f'<h2 id="watch">Watch</h2><div class="vlib">{vids}</div>' if vids else ''}
+<h2 id="next">Next steps</h2>
+<p>Want to talk to a doctor about this? See how <a href="/consultations/">online and offline consultations</a> work, or browse the related topics below.</p>
 {DISC}
-</div></div></section>{vids}{cta_band('Want to talk to a doctor about this?', '/consultations/', 'See consultations')}'''
-    write(path, title, desc, page_hero(h1, lede, t), b, t, kind='CollectionPage')
+</article></div></section>
+<section class="section bg-cream"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">Also explore</p><h2>Related <em>topics.</em></h2></div><a class="btn btn-ghost" href="/health-education/">All topics {ARR}</a></div>
+<div class="topic-cards">{rel_cards}<a class="card" href="/consultations/"><span class="ix">{ico("chat")}</span><h3>Consultations</h3><p>Online from wherever you are, or in person in Kannur, Kerala.</p><span class="tlink">Explore {ARR}</span></a></div>
+</div></section>'''
+    write(path, title, desc, hero, body, tr, kind='CollectionPage', active='/health-education/')
 
 topic('/womens-health/', "Women's Health Education | Dr. Athmika Prakash",
       "Women's health explained by Dr. Athmika Prakash: periods, hormones, health checks before marriage, pregnancy myths and when to see a doctor.",
-      "Women's health", "Women's health, explained clearly.", 'Periods, hormones, checkups and pregnancy myths, in plain language.',
-      "<p>Women's health questions are often surrounded by myths and embarrassment. Dr. Athmika answers them in plain language, so you know what is common, what deserves attention, and when to see a doctor.</p>",
-      ['What are the common causes of irregular periods?', 'What is PCOS, and how is it different from PCOD?', 'What are the signs of a hormonal imbalance?', 'Which health checks are worth doing before marriage?', 'What are the common myths about pregnancy?', 'What should a routine women\'s health checkup include?'],
+      "Women's health", "Women's health, <em>explained clearly.</em>", 'Periods, hormones, checkups and pregnancy myths, in plain language.', 'dr-athmika-studio-lavender',
+      "<p class=\"lead\">Women's health questions are often surrounded by myths and embarrassment.</p><p>Dr. Athmika answers them in plain language, so you know what is common, what deserves attention, and when to see a doctor.</p>",
+      ['What are the common causes of irregular periods?', 'What is PCOS, and how is it different from PCOD?', 'What are the signs of a hormonal imbalance?', 'Which health checks are worth doing before marriage?', 'What are the common myths about pregnancy?', "What should a routine women's health checkup include?"],
       ['pfNJ9mEm_Ak'], [('/gut-health/', 'Gut and everyday health'), ('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations')])
 topic('/gut-health/', 'Gut & Everyday Health Education | Dr. Athmika Prakash',
       'Gut health, digestion, routine tests, vitamin levels and thyroid explained in simple language by Dr. Athmika Prakash, a doctor and health educator.',
-      'Gut and everyday health', 'Gut and everyday health, explained clearly.', 'Digestion, routine tests, vitamins and thyroid, without the jargon.',
-      "<p>Good everyday health starts with understanding your own body. This section covers digestion, the routine tests many people are unsure about, and common concerns such as vitamin deficiencies and thyroid symptoms.</p>",
+      'Gut and everyday health', 'Gut and everyday health, <em>explained clearly.</em>', 'Digestion, routine tests, vitamins and thyroid, without the jargon.', 'dr-athmika-gut-reel',
+      '<p class="lead">Good everyday health starts with understanding your own body.</p><p>This section covers digestion, the routine tests many people are unsure about, and common concerns such as vitamin deficiencies and thyroid symptoms.</p>',
       ['What does gut health mean, and why does it matter?', 'What are the common causes of bloating and acidity?', 'What are the signs of vitamin D and B12 deficiency?', 'What are the common symptoms of thyroid problems?', 'Which routine health tests are worth doing, and how often?', 'What lifestyle habits affect digestion and energy?'],
       None, [('/womens-health/', "Women's health"), ('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations')])
 topic('/skin-and-hair/', 'Skin & Hair Health Education | Dr. Athmika Prakash',
       'Skin and hair concerns explained by Dr. Athmika Prakash, a certified consultant medical cosmetologist: pigmentation, hair fall, myths and what to ask a doctor.',
-      'Skin and hair', 'Skin and hair, explained clearly.', "What works, what's a myth, and when to see a doctor.",
-      "<p>Skin and hair advice online is full of quick fixes. Dr. Athmika, a certified consultant medical cosmetologist, explains common skin and hair concerns and separates what is evidence-based from what is not.</p>",
+      'Skin and hair', 'Skin and hair, <em>explained clearly.</em>', "What works, what's a myth, and when to see a doctor.", 'dr-athmika-skin-closeup',
+      '<p class="lead">Skin and hair advice online is full of quick fixes.</p><p>Dr. Athmika, a certified consultant medical cosmetologist, explains common skin and hair concerns and separates what is evidence-based from what is not.</p>',
       ['Why does skin pigmentation happen?', 'What are the common causes of hair fall?', 'Do skin whitening treatments really work, and are they safe?', 'What is a sensible, simple skincare routine?', 'When should a skin or hair concern be seen by a doctor?', 'How do everyday habits affect skin and hair?'],
       ['AzWIMHtlgk0', 'lvnbt2G5gy8'], [('/medical-cosmetology/', 'Medical cosmetology'), ('/womens-health/', "Women's health"), ('/consultations/', 'Consultations')])
 topic('/medical-cosmetology/', 'Medical Cosmetology Education | Dr. Athmika Prakash',
       'Understand medical cosmetology with Dr. Athmika Prakash, a certified consultant medical cosmetologist: what procedures involve, who they suit and what to ask.',
-      'Medical cosmetology', 'Medical cosmetology, explained honestly.', 'What procedures are, who they suit, and what to ask before you decide.',
-      "<p>Medical cosmetology covers skin and hair procedures carried out by trained doctors. Dr. Athmika, a certified consultant medical cosmetologist, explains what a procedure involves and who it suits. Every person's skin and hair are different, so suitability is decided after an assessment, and no result is guaranteed.</p>",
+      'Medical cosmetology', 'Medical cosmetology, <em>explained honestly.</em>', 'What procedures are, who they suit, and what to ask before you decide.', 'dr-athmika-consult-smile',
+      "<p class=\"lead\">Medical cosmetology covers skin and hair procedures carried out by trained doctors.</p><p>Dr. Athmika, a certified consultant medical cosmetologist, explains what a procedure involves and who it suits. Every person's skin and hair are different, so suitability is decided after an assessment, and no result is guaranteed.</p>",
       ['What is medical cosmetology, and how is it different from a salon treatment?', 'How do I know whether a procedure suits my skin or hair?', 'What questions should I ask before any procedure?', 'What are the risks and recovery for common procedures?', 'How do I choose a qualified practitioner?'],
-      None, [('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations'), ('/about/', 'About Dr. Athmika')])
+      None, [('/skin-and-hair/', 'Skin and hair'), ('/consultations/', 'Consultations'), ('/womens-health/', "Women's health")])
 
-# ================= VIDEOS =================
+# ====================================================================== VIDEOS
 t = [('Home', '/'), ('Videos', '/videos/')]
-v_body = f'''<section><div class="wrap tight">
-<div class="prose" style="margin-bottom:40px"><p>Short health videos by Dr. Athmika. Each opens on YouTube. For daily videos, follow <a href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl">@the.glodoc on Instagram</a> or subscribe on <a href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl">YouTube</a>.</p></div>
-<div class="vids grid">{vid_cards()}</div></div></section>
-{cta_band('Prefer to ask a doctor directly?', '/consultations/', 'See consultations')}'''
+v_hero = page_hero('Health videos, <em>short and clear.</em>', "Short videos by Dr. Athmika on everyday health, women's health and skin, plus her doctor-explained brand collaborations.", t, 'Videos',
+                   media='<div class="fan" aria-hidden="true">' + ''.join(f'<span class="frame">{picture("video-" + VIDEOS[i][2], "", "200px")}</span>' for i in (2, 0, 4)) + '</div>',
+                   extra=f'<div class="cta-row"><a class="btn" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">Subscribe on YouTube {ARR}</a><a class="btn btn-ghost" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a></div>')
+cats = []
+for v in VIDEOS:
+    if (v[3], v[4]) not in cats: cats.append((v[3], v[4]))
+v_body = f'''<section class="section tight"><div class="wrap">
+<div class="filters" role="group" aria-label="Filter videos"><button type="button" data-f="all" aria-pressed="true">All</button>{''.join(f'<button type="button" data-f="{k}" aria-pressed="false">{l}</button>' for k, l in cats)}</div>
+<div class="vlib">{''.join(vcard(v) for v in VIDEOS)}</div>
+<p class="small" style="margin-top:28px">Videos play here using YouTube's privacy-enhanced mode. Each one is also on <a class="link" href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl">YouTube</a>.</p>
+</div></section>
+{f"""<section class="section bg-forest on-dark" id="brand-videos"><div class="wrap">
+<div class="shead-row"><div class="shead"><p class="eyebrow">Brand collaborations</p><h2>Doctor-explained <em>brand videos.</em></h2><p class="lede">Product education from recent paid collaborations, each labelled as a paid partnership.</p></div>
+<a class="btn btn-light" href="/brand-partnerships/">Brand partnerships {ARR}</a></div>
+<div class="works-row">{''.join(work(b) for b in BV)}</div></div></section>""" if BV else ''}
+{cta_split()}'''
 write('/videos/', 'Health Videos by Dr. Athmika Prakash | YouTube Shorts',
-      'Watch short health videos by Dr. Athmika Prakash on women\'s health, health checks, skin and everyday wellness. Follow THEGLODOC on YouTube and Instagram.',
-      page_hero('Health videos', 'Short, clear videos by Dr. Athmika on everyday health, women\'s health and skin.', t), v_body, t, kind='CollectionPage')
+      "Watch short health videos by Dr. Athmika Prakash on women's health, health checks, skin and everyday wellness. Follow THEGLODOC on YouTube and Instagram.",
+      v_hero, v_body, t, kind='CollectionPage')
 
-# ================= GROWTH PAGES (brand partnerships, media kit, trust pages) =================
+# ====================================================================== GROWTH PAGES (brand partnerships, media kit, trust pages)
 exec(open('seo/pages_growth.py', encoding='utf-8').read())
 
-# ================= CONTACT =================
+# ====================================================================== CONTACT
 t = [('Home', '/'), ('Contact', '/contact/')]
-ct_body = f'''<section><div class="wrap tight contact-grid"><div class="contact-list">
-<p>For consultations, brand partnerships or media enquiries, use the form or contact her directly.</p>
-<p><strong>Email</strong><br><a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a></p>
-<p><strong>Instagram</strong><br><a class="link" href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl"><span data-site="instagramHandle">@the.glodoc</span></a></p>
-<p><strong>YouTube</strong><br><a class="link" href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl"><span data-site="youtubeHandle">@The.glodoc</span></a></p>
-<p><strong>Based in</strong><br>Kannur, Kerala, India</p>
-<p class="note">Please do not send detailed medical history or reports through this form. This site cannot handle medical emergencies.</p></div>
-<div>{form('contact', 'contact')}</div></div></section>'''
+ct_hero = page_hero('Let\'s <em>talk.</em>', 'Patients, brands and everyone else: choose what your enquiry is about and the right form will appear.', t, 'Contact')
+ct_body = f'''<section class="section tight"><div class="wrap contact-grid">
+<div class="c-paths">
+<fieldset class="paths" data-paths><legend class="eyebrow">What is your enquiry about?</legend>
+<label class="pathcard"><input type="radio" name="path" value="patient"><span><strong>Patient enquiry</strong><small>Online or offline consultations with Dr. Athmika.</small></span></label>
+<label class="pathcard"><input type="radio" name="path" value="brand"><span><strong>Brand partnership</strong><small>Campaigns, product education, events and talks.</small></span></label>
+<label class="pathcard"><input type="radio" name="path" value="general"><span><strong>General enquiry</strong><small>Media, interviews or anything else.</small></span></label>
+</fieldset>
+</div>
+<ul class="kv c-info">
+<li><b>Email</b><a class="link" href="mailto:{EMAIL}" data-site="email" data-site-mailto="email">{EMAIL}</a></li>
+<li><b>Instagram</b><a class="link" href="{IG}" target="_blank" rel="noopener" data-site-href="instagramUrl"><span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span></a></li>
+<li><b>YouTube</b><a class="link" href="{YT}" target="_blank" rel="noopener" data-site-href="youtubeUrl"><span data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</span></a></li>
+<li><b>Based in</b><span>{esc(DATA["basedIn"])}</span></li>
+</ul>
+<div class="c-forms">
+<div data-pane="contact"><div class="stack" style="margin-bottom:24px"><h2 style="font-size:clamp(32px,3vw,44px)">Send a <em>message.</em></h2><p>The team replies by email. Please do not send detailed medical history or reports through this form. This site cannot handle medical emergencies.</p></div>{form('contact', 'contact')}</div>
+<div data-pane="brand" hidden><div class="stack" style="margin-bottom:24px"><h2 style="font-size:clamp(32px,3vw,44px)">Tell us about <em>your campaign.</em></h2><p>For a detailed brief with deliverables, timeline and budget, use the <a class="link" href="/brand-partnerships/#enquiry">full partnership form</a>, or see the <a class="link" href="/media-kit/">media kit</a>.</p></div>{form('partnership-quick', 'quick')}</div>
+</div>
+</div></section>'''
 write('/contact/', 'Contact Dr. Athmika Prakash | Consultations & Partnerships',
       'Contact Dr. Athmika Prakash (THEGLODOC) to enquire about a consultation, a brand partnership or a media request. Email, Instagram and enquiry form.',
-      page_hero('Contact', 'Consultations, partnerships and media enquiries.', t), ct_body, t, kind='ContactPage')
+      ct_hero, ct_body, t, kind='ContactPage')
 
-# ================= 404 =================
+# ====================================================================== 404
 nf = head('Page not found | THEGLODOC', 'The page you are looking for could not be found. Go back to the THEGLODOC homepage for Dr. Athmika Prakash.', '/404.html',
           [website]).replace('index, follow, max-image-preview:large', 'noindex, follow')
 nf = re.sub(r'<link rel="canonical"[^>]*>\n', '', nf)
-nf += header() + '''<header class="phero"><div class="wrap"><h1>This page could not be found.</h1><p class="lede hero-lede">It may have moved, or the link may be wrong.</p>
-<div class="row"><a class="btn" href="/">Go to the homepage</a><a class="link" href="/health-education/">Browse health education</a></div></div></header>''' + FOOT + TAIL
+nf += header() + f'''<main id="main"><section class="page-hero" style="min-height:70vh"><div class="wrap"><div class="ph-copy"><p class="eyebrow">Error 404</p><h1>This page <em>could not be found.</em></h1><p class="lede">It may have moved, or the link may be wrong.</p>
+<div class="cta-row"><a class="btn" href="/">Go to the homepage {ARR}</a><a class="btn btn-ghost" href="/health-education/">Browse health education</a></div></div></div></section></main>''' + FOOT + TAIL
 open(OUT + '/404.html', 'w', encoding='utf-8').write(nf)
 
-# ================= robots / sitemap / headers / redirects =================
+# ====================================================================== robots / sitemap / headers / redirects
 pages = ['/', '/about/', '/consultations/', '/health-education/', '/womens-health/', '/gut-health/', '/skin-and-hair/', '/medical-cosmetology/', '/videos/', '/brand-partnerships/', '/media-kit/', '/contact/',
          '/editorial-policy/', '/medical-disclaimer/', '/privacy-policy/', '/terms/']
-pri = {'/': '1.0', '/about/': '0.8', '/consultations/': '0.9', '/brand-partnerships/': '0.9', '/contact/': '0.6'}
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 for u in pages:
     sm += f'  <url>\n    <loc>{ROOT}{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n  </url>\n'
-sm += '</urlset>\n'
-open(OUT + '/sitemap.xml', 'w').write(sm)
+open(OUT + '/sitemap.xml', 'w').write(sm + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {ROOT}/sitemap.xml\n')
 open(OUT + '/_headers', 'w').write('''/*
   X-Content-Type-Options: nosniff
@@ -594,23 +667,26 @@ open(OUT + '/_headers', 'w').write('''/*
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /images/*
   Cache-Control: public, max-age=2592000
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 /favicon.*
   Cache-Control: public, max-age=2592000
+/media-kit/*.pdf
+  Cache-Control: public, max-age=86400
 ''')
 open(OUT + '/_redirects', 'w').write('/index.html  /  301\n/home  /  301\n/partnerships  /brand-partnerships/  301\n/partnerships/  /brand-partnerships/  301\n/collaborations/  /brand-partnerships/  301\n/mediakit/  /media-kit/  301\n')
 
-# ================= media kit PDF =================
-import subprocess
+# ====================================================================== media kit PDF + share image (rendered by Chromium)
 os.makedirs(OUT + '/media-kit', exist_ok=True)
-r = subprocess.run(['node', 'seo/pdf.js', 'build/media-kit-print.html', OUT + '/media-kit/theglodoc-media-kit.pdf'], capture_output=True, text=True)
-print('media kit PDF:', r.stdout.strip() or r.stderr.strip())
-assert os.path.exists(OUT + '/media-kit/theglodoc-media-kit.pdf'), 'PDF not generated; needs node + playwright'
-open(OUT + '/_headers', 'a').write('/media-kit/*.pdf\n  Cache-Control: public, max-age=86400\n')
+for inp, out in [('build/media-kit-print.html', OUT + '/media-kit/theglodoc-media-kit.pdf'), ('build/og.html', OUT + '/images/og-dr-athmika-prakash-theglodoc.png')]:
+    r = subprocess.run(['node', 'seo/pdf.js', inp, out], capture_output=True, text=True)
+    print(r.stdout.strip() or r.stderr.strip())
+    assert os.path.exists(out), f'{out} not generated; needs node + playwright'
+Image.open(OUT + '/images/og-dr-athmika-prakash-theglodoc.png').convert('RGB').save(OUT + '/images/og-dr-athmika-prakash-theglodoc.jpg', quality=86, optimize=True, progressive=True)
+os.remove(OUT + '/images/og-dr-athmika-prakash-theglodoc.png')
 
-# ================= cache busting =================
-# Hostinger caches CSS/JS for a week, so each page links them with a content hash (?v=...);
-# a changed file gets a new URL and phones load it straight away.
-import hashlib
+# ====================================================================== cache busting
+# Hostinger caches CSS/JS for a year, so pages link them with a content hash (?v=...).
 _ver = {a: hashlib.md5(open(f'{OUT}/{a}', 'rb').read()).hexdigest()[:10] for a in ['styles.css', 'app.js', 'config.js']}
 for _dp, _dn, _fn in os.walk(OUT):
     for _f in _fn:
@@ -619,10 +695,13 @@ for _dp, _dn, _fn in os.walk(OUT):
             for a, v in _ver.items():
                 _h = _h.replace(f'"/{a}"', f'"/{a}?v={v}"')
             open(_p, 'w', encoding='utf-8').write(_h)
-# ================= zip =================
+
+# ====================================================================== zip
+os.makedirs('deploy-packages', exist_ok=True)
 if os.path.exists('deploy-packages/glodoc-seo-deploy.zip'): os.remove('deploy-packages/glodoc-seo-deploy.zip')
 with zipfile.ZipFile('deploy-packages/glodoc-seo-deploy.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     for r, _, fs in os.walk(OUT):
         for f in fs:
             full = os.path.join(r, f); z.write(full, os.path.relpath(full, OUT))
-print(sorted((i.filename, i.file_size) for i in zipfile.ZipFile('deploy-packages/glodoc-seo-deploy.zip').infolist()))
+n = sum(1 for _ in zipfile.ZipFile('deploy-packages/glodoc-seo-deploy.zip').infolist())
+print(f'built {OUT}/ ({n} files) and deploy-packages/glodoc-seo-deploy.zip')
