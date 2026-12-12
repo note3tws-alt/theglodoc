@@ -376,11 +376,6 @@ topics = f'''<section class="section bg-cream" id="topics"><div class="wrap">
 <div class="topics">{''.join(topic_item(i, t) for i, t in enumerate(TOPICS))}</div>
 </div></section>'''
 
-videos = f'''<section class="section" id="videos"><div class="wrap">
-<div class="shead-row"><div class="shead"><p class="eyebrow">Watch</p><h2>Recent <em>videos.</em></h2><p class="lede">A few Shorts from my YouTube channel, if you want a feel for how I explain things.</p></div>
-<a class="btn btn-ghost" href="/videos/">All videos {ARR}</a></div>
-<div class="vgrid scroller">{''.join(vcard(v) for v in VIDEOS)}</div>
-</div></section>'''
 
 FORMATS_SHORT = ['Product Reels I script and present', 'Ingredient and routine explainers', 'Health awareness campaigns', 'Short education series',
                  'Launch Stories with links', 'Podcasts, Lives and interviews', 'Talks and events']
@@ -426,7 +421,7 @@ W0 = IMG['dr-athmika-prakash-portrait'][2]
 preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{", ".join(f"/images/dr-athmika-prakash-portrait-{w}.webp {w}w" for w in W0)}" '
            'imagesizes="(max-width:860px) 92vw, 520px" fetchpriority="high">\n')
 home = (head(h_title, h_desc, '/', home_ld, preload=preload) + header('/') + '<main id="main">\n'
-        + '\n'.join([hero, brandstrip, partner, intro, topics, videos, instagram, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
+        + '\n'.join([hero, brandstrip, partner, intro, topics, instagram, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
 open(OUT + '/index.html', 'w', encoding='utf-8').write(home)
 
 # ====================================================================== ABOUT
@@ -467,13 +462,10 @@ write('/about/', 'About Dr. Athmika Prakash | Doctor & Health Educator, Kerala',
 
 # ====================================================================== HEALTH EDUCATION HUB
 t = [('Home', '/'), ('Health education', '/health-education/')]
-he_hero = page_hero('Health questions, <em>answered plainly.</em>', "Women's health, gut and everyday health, skin and hair, and medical cosmetology. Pick a topic to see what I cover, or skip straight to the videos.", t, 'Health education')
+he_hero = page_hero('Health questions, <em>answered plainly.</em>', "Women's health, gut and everyday health, skin and hair, and medical cosmetology. Pick a topic to see what I cover.", t, 'Health education')
 he_body = f'''<section class="section tight"><div class="wrap">
 <div class="topics">{''.join(topic_item(i, x) for i, x in enumerate(TOPICS))}</div>
 </div></section>
-<section class="section bg-cream"><div class="wrap">
-<div class="shead-row"><div class="shead"><p class="eyebrow">Watch</p><h2>Prefer to <em>watch?</em></h2></div><a class="btn btn-ghost" href="/videos/">All videos {ARR}</a></div>
-<div class="vgrid scroller">{''.join(vcard(v) for v in VIDEOS)}</div></div></section>
 <section class="section tight"><div class="wrap narrow">{DISC}</div></section>
 {cta_split()}'''
 write('/health-education/', "Health Education: Women's, Gut, Skin & Hair | Dr. Athmika",
