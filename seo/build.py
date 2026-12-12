@@ -340,8 +340,6 @@ hero = f'''<section class="hero" id="top"><div class="wrap hero-grid">
 </div>
 <div class="hero-media">
 <div class="frame arch">{picture('dr-athmika-prakash-portrait', 'Dr. Athmika Prakash, doctor and health content creator, in a sage blazer with a stethoscope', '(max-width:860px) 92vw, 520px', eager=True)}</div>
-<a class="handle-tag" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener"><span class="dot">{ico("ig")}</span><span><span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span>{f'<small><span data-site="instagramFollowers">{esc(FOL)}</span> followers</small>' if FOL else ''}</span></a>
-{RING}
 </div>
 </div></section>'''
 
