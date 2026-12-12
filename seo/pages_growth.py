@@ -224,9 +224,6 @@ mk_body = f'''<section class="section tight"><div class="wrap">
 <div class="shead" data-reveal><p class="eyebrow">Standards</p><h2>Things I <em>say no to.</em></h2></div>
 <ul class="ticks cross" data-reveal style="--d:.1s">{''.join(f'<li>{x}</li>' for x in NOT_DONE)}</ul>
 </div></section>
-<section class="section bg-cream"><div class="wrap">
-<div class="shead-row"><div class="shead"><p class="eyebrow">Everyday content</p><h2>My regular <em>videos.</em></h2></div><a class="btn btn-ghost" href="/videos/">All videos {ARR}</a></div>
-<div class="vgrid scroller">{''.join(vcard(v) for v in VIDEOS)}</div></div></section>
 <section class="section tight"><div class="wrap final" style="grid-template-columns:1fr">
 <div class="cta-panel brand on-dark"><div class="stack"><p class="kicker">Planning a campaign?</p><h2>Got a brief <em>ready?</em></h2><p>Send it over and you'll get a reply by email.</p></div>
 <div class="cta-row"><a class="btn btn-light" href="/brand-partnerships/#enquiry">Send a brief {ARR}</a><a class="btn btn-line-light" href="/media-kit/theglodoc-media-kit.pdf" download>Download PDF</a></div></div>
