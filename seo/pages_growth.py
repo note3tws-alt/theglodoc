@@ -121,10 +121,10 @@ def stat_pills():
     out = ''.join(f'<span class="pill"><b data-site="{k}">{esc(ST[k])}</b> {lbl}</span>' for k, lbl in STAT_LABELS if ST.get(k))
     return out + f'<span class="pill"><b data-site="consultations">{esc(CONS)}</b> patient consultations</span><span class="pill"><b>BHMS · FMC</b></span>'
 def stats_ul():
-    return f'<ul class="stats">{stat_items()}<li><strong>4</strong><span>content pillars</span></li></ul>'
+    return f'''<ul class="stats three">{stat_items()}<li><strong>{len(DATA.get("pastCollaborations") or [])}</strong><span>brand partners</span></li></ul>'''
 bp_hero = page_hero('Brand collabs with <em>a doctor on camera.</em>',
     'I make product Reels and health campaigns for skincare, haircare, wellness and healthcare brands in Mumbai, Delhi NCR, Bengaluru, across India and in the UAE.', t, 'Brand partnerships',
-    f'<div class="frame">{picture("dr-athmika-white-coat", "Dr. Athmika Prakash in a white coat, talking about a skincare product on camera", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
+    f'<div class="frame">{picture("dr-athmika-portrait-close", "Dr. Athmika Prakash smiling, wearing a sage blazer and a stethoscope", "(max-width:860px) 92vw, 420px", eager=True)}</div>',
     f'<div class="ph-stats">{stat_pills()}</div><div class="cta-row"><a class="btn" href="#enquiry">Send a brief {ARR}</a><a class="btn btn-ghost" href="/media-kit/">See the media kit</a></div>')
 FMT_CARDS = ''.join(f'<div class="card" data-reveal style="--d:{(i % 3) * .06:.2f}s"><span class="num">0{i + 1}</span><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(FORMATS))
 faq_html = faq_list(FAQ)
@@ -142,10 +142,10 @@ bp_body = f'''{f"""<section class="section tight"><div class="wrap">
 </div></section>
 <section class="section bg-cream"><div class="wrap">
 <div class="shead-row"><div class="shead"><p class="eyebrow">Formats</p><h2>What we can <em>make together.</em></h2></div><a class="btn btn-ghost" href="#enquiry">Send a brief {ARR}</a></div>
-<div class="fmt-grid">{FMT_CARDS}</div></div></section>
+<div class="fmt-grid lines">{FMT_CARDS}</div></div></section>
 <section class="section"><div class="wrap">
 <div class="shead"><p class="eyebrow">Industries</p><h2>Who this is <em>a good fit for.</em></h2></div>
-<div class="cards">{''.join(f'<div class="card" data-reveal><h3>{a}</h3><p>{b}</p></div>' for a, b in AUDIENCES)}</div>
+<div class="cards lines">{''.join(f'<div class="card" data-reveal><h3>{a}</h3><p>{b}</p></div>' for a, b in AUDIENCES)}</div>
 </div></section>
 <section class="section bg-mint" id="india"><div class="wrap split center">
 <div class="stack" data-reveal><p class="eyebrow">Across India</p><h2>Based in Kerala, <em>working India-wide.</em></h2>
@@ -210,7 +210,7 @@ mk_body = f'''<section class="section tight"><div class="wrap">
 </div></section>
 <section class="section bg-cream"><div class="wrap">
 <div class="shead"><p class="eyebrow">Content pillars</p><h2>What I <em>post about.</em></h2></div>
-<div class="topic-cards">{''.join(f'<a class="tcard" href="{h}" data-reveal style="--d:{i * .06:.2f}s"><span class="frame">{picture(img, TOPIC_ALT[img], "(max-width:560px) 45vw, 280px")}</span><h3>{n}</h3><p>{d}</p></a>' for i, (h, ic, n, img, d) in enumerate(TOPICS))}</div>
+{TOPIC_CARDS}
 </div></section>
 <section class="section"><div class="wrap split">
 <div class="shead" data-reveal><p class="eyebrow">Collaboration formats</p><h2>Collab <em>formats.</em></h2><a class="tlink" href="/brand-partnerships/">How collabs work {ARR}</a></div>
@@ -241,9 +241,9 @@ stat_print = ''.join(f'<div><b>{esc(ST[k])}</b><span>{lbl}</span></div>' for k, 
 stat_print += f'<div><b>{esc(CONS)}</b><span>Patient consultations</span></div><div class="q"><b>BHMS · FMC</b><span>Fellowship, ILAMED</span></div>'
 aud_print = ''.join(f'<p><b>{lbl}:</b> {esc(ST[k])}</p>' for k, lbl in AUDIENCE_LABELS if ST.get(k)) or '<p>Audience insights (countries, cities, age, gender and reach) are shared on request, straight from current Instagram insights.</p>'
 logos_print = ''.join(f'<div class="lg"><img src="file://{here}/brand-logos/{brand_slug(x)}.png" alt=""><span>{esc(x)}</span></div>' if os.path.exists(f'brand-logos/{brand_slug(x)}.png') else f'<div class="lg"><span>{esc(x)}</span></div>' for x in _past)
-works_print = ''.join(f'<figure><img src="file://{here}/brand-videos/{b["slug"]}.jpg" alt=""><figcaption><b>{esc(b["brand"])}</b>{esc(b["title"])}</figcaption></figure>' for b in BV[:5])
+works_print = ''.join(f'<figure><img src="file://{here}/brand-videos/{b["slug"]}-cover.jpg" alt=""><figcaption><b>{esc(b["brand"])}</b>{esc(b["title"])}</figcaption></figure>' for b in BV[:5])
 PCSS = f'''{FONTS_PRINT}
-@page{{size:A4;margin:0}}*{{box-sizing:border-box}}body{{margin:0;font-family:'DM Sans',sans-serif;color:#2a2724;font-size:10pt;line-height:1.5}}
+@page{{size:A4;margin:0}}*{{box-sizing:border-box}}body{{margin:0;font-family:'DM Sans',sans-serif;color:#2a2724;font-size:10pt;line-height:1.5;font-variant-numeric:lining-nums}}
 .pg{{width:210mm;height:297mm;padding:16mm 16mm 20mm;position:relative;overflow:hidden;page-break-after:always;background:#f8f4ec}}
 .ey{{font-size:7.5pt;letter-spacing:.24em;text-transform:uppercase;color:#1f3a2c;font-weight:600}}
 h1,h2,h3{{font-family:'Cormorant Garamond',serif;font-weight:500;margin:0;letter-spacing:-.01em}}
@@ -268,12 +268,12 @@ p{{margin:0 0 2.4mm}}ul,ol{{margin:0;padding-left:4.5mm}}li{{margin-bottom:1.6mm
 .fmts{{list-style:none;padding:0;counter-reset:f;border-top:.3mm solid #c9c1b3}}
 .fmts li{{counter-increment:f;display:grid;grid-template-columns:9mm 1fr;padding:2.2mm 0;border-bottom:.3mm solid #c9c1b3;margin:0}}
 .fmts li::before{{content:counter(f,decimal-leading-zero);font-family:'Cormorant Garamond',serif;font-style:italic;color:#1f3a2c;font-size:11pt}}
-.fmts b{{display:block}}.fmts span{{color:#6a645b;font-size:8.5pt}}
+.fmts.dk li::before{{color:#cdd6c3}}.fmts b{{display:block}}.fmts span{{color:#6a645b;font-size:8.5pt}}
 .logos{{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm}}
 .lg{{background:#fff;border-radius:3mm;height:18mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;padding:2mm}}
 .lg img{{max-height:7mm;max-width:80%;object-fit:contain}}.lg span{{font-size:6.5pt;color:#6a645b}}
 .works{{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm}}
-.works img{{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:3mm}}
+.works img{{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3mm}}
 .works figure{{margin:0}}.works figcaption{{font-size:7pt;color:#6a645b;margin-top:1.5mm;line-height:1.35}}.works figcaption b{{display:block;color:#2a2724}}
 .foot{{position:absolute;bottom:9mm;left:16mm;right:16mm;font-size:7.5pt;color:#6a645b;display:flex;justify-content:space-between;border-top:.3mm solid #c9c1b3;padding-top:3mm}}
 .dark{{background:#1f3a2c;color:#f3eee4}}.dark h2{{color:#f3eee4}}.dark h2 em{{color:#cdd6c3}}.dark .ey{{color:#cdd6c3}}
@@ -306,7 +306,7 @@ print_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><tit
 <div class="foot"><span>Every paid collaboration is labelled as a paid partnership.</span><span>Page 3</span></div></section>
 
 <section class="pg dark"><p class="ey">Process and standards</p><h2 style="margin-top:3mm">From brief <em>to post.</em></h2>
-<ol class="fmts" style="border-color:rgba(243,238,228,.25)">{''.join(f'<li style="border-color:rgba(243,238,228,.25)"><div><b>{a}</b><span style="color:rgba(243,238,228,.75)">{b}</span></div></li>' for a, b in PROCESS)}</ol>
+<ol class="fmts dk" style="border-color:rgba(243,238,228,.25)">{''.join(f'<li style="border-color:rgba(243,238,228,.25)"><div><b>{a}</b><span style="color:rgba(243,238,228,.75)">{b.replace("the form below", "the form at theglodoc.in/brand-partnerships")}</span></div></li>' for a, b in PROCESS)}</ol>
 <h3 style="margin-top:8mm">What I won't do</h3><ul style="color:rgba(243,238,228,.85)">{''.join(f'<li>{x}</li>' for x in NOT_DONE)}</ul>
 <div style="position:absolute;left:16mm;right:16mm;bottom:24mm"><p class="ey">Contact</p><h2 style="font-size:30pt;margin-top:3mm">Let's talk about <em>your brief.</em></h2>
 <p style="font-size:11pt">{esc(EMAIL)} · Instagram {esc(DATA["instagramHandle"])} · theglodoc.in/brand-partnerships</p></div>
