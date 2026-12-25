@@ -50,7 +50,7 @@ make_img('photos/portrait.jpg', 'dr-athmika-prakash-portrait', [480, 720, 980])
 shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-980.webp', f'{OUT}/images/dr-athmika-prakash-portrait.webp')
 shutil.copy(f'{OUT}/images/dr-athmika-prakash-portrait-480.webp', f'{OUT}/images/dr-athmika-prakash-portrait-640.webp')
 # stills from her own Reels (photos/stills/README.txt)
-for n in ['portrait-close', 'white-coat', 'skin-closeup', 'coat-explain', 'consult-smile', 'coat-curls']:
+for n in ['portrait-close']:
     make_img(f'photos/stills/{n}.jpg', 'dr-athmika-' + n, [360, 540, 720])
 
 VIDEOS = [  # YouTube Shorts: (id, title, slug, category key, category label)
@@ -63,6 +63,11 @@ VIDEOS = [  # YouTube Shorts: (id, title, slug, category key, category label)
 for i, v in enumerate(VIDEOS, 1):
     make_img(f'thumbs/short-{i}.jpg', 'video-' + v[2], [320])
     shutil.copy(f'{OUT}/images/video-{v[2]}-{IMG["video-" + v[2]][2][0]}.webp', f'{OUT}/images/video-{v[2]}.webp')
+
+# card thumbnails: square crops of the same stills, clear of the captions burned into them
+THUMB_CROP = {1: (4, 2, 295, 293), 2: (80, 72, 296, 288), 3: (0, 102, 298, 400), 4: (6, 18, 305, 317), 5: (0, 126, 303, 429)}
+for i, v in enumerate(VIDEOS, 1):
+    make_img(f'thumbs/short-{i}.jpg', 'thumb-' + v[2], [320], quality=86, crop=THUMB_CROP[i])
 
 for f in ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'favicon.ico']:
     shutil.copy('icons/' + f, f'{OUT}/{f}')
@@ -93,14 +98,15 @@ def brand_logo(name, h=28):
         if os.path.exists(f'brand-logos/{brand_slug(name)}.{ext}'):
             ext = 'webp' if ext == 'png' else ext
             w, hh = Image.open(f'brand-logos/{brand_slug(name)}.png').size if ext == 'webp' else (h * 4, h)
-            return f'<img src="/images/brands/{brand_slug(name)}.{ext}" alt="{esc(name.split("(")[0].strip())}" width="{round(w * h / hh)}" height="{h}" loading="lazy" decoding="async">'
+            ver = hashlib.md5(open(f'brand-logos/{brand_slug(name)}.{"png" if ext == "webp" else ext}', 'rb').read()).hexdigest()[:8]
+            return f'<img src="/images/brands/{brand_slug(name)}.{ext}?v={ver}" alt="{esc(name.split("(")[0].strip())}" width="{round(w * h / hh)}" height="{h}" loading="lazy" decoding="async">'
     return ''
 def brand_marquee(names):
     """Slow endless row of brand logos (second copy hidden from screen readers; static when reduced motion is on)."""
     items = ''.join(f'<li title="{esc(x)}">{brand_logo(x) or f"<span class=bn>{esc(x)}</span>"}<span class="sr-only">{esc(x)}</span></li>' for x in names)
     return f'<div class="marquee"><div class="marquee-track"><ul class="brands">{items}</ul><ul class="brands" aria-hidden="true">{items}</ul></div></div>'
 def logo_wall(names):
-    return '<ul class="logo-wall">' + ''.join(f'<li>{brand_logo(x, 34) or f"<span class=bn>{esc(x)}</span>"}<span>{esc(x)}</span></li>' for x in names) + '</ul>'
+    return '<ul class="logo-wall">' + ''.join(f'<li>{brand_logo(x, 34) or f"<span class=bn>{esc(x)}</span>"}</li>' for x in names) + '</ul>'
 
 # config.js: values from data/site.json that app.js writes into [data-site] elements
 _cfg = {k: DATA[k] for k in ['instagramHandle', 'instagramUrl', 'youtubeUrl', 'youtubeHandle', 'consultations', 'email', 'ga4Id']}
@@ -158,10 +164,9 @@ FOOT = f'''<footer class="site-foot on-dark"><div class="wrap">
 <div class="foot-cols">
 <div><h2>Explore</h2><ul><li><a href="/about/">About</a></li><li><a href="/health-education/">Health education</a></li><li><a href="/videos/">Videos</a></li><li><a href="/contact/">Contact</a></li></ul></div>
 <div><h2>Brands</h2><ul><li><a href="/brand-partnerships/">Brand partnerships</a></li><li><a href="/media-kit/">Media kit</a></li><li><a href="/brand-partnerships/#enquiry">Send a brief</a></li><li><a href="/editorial-policy/">Editorial policy</a></li></ul></div>
-<div><h2>Connect</h2><ul><li><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram <span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span></a></li><li><a href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">YouTube <span data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</span></a></li><li><a href="mailto:{EMAIL}" data-site-mailto="email">Email</a></li><li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/medical-disclaimer/">Medical disclaimer</a></li><li><a href="/terms/">Terms of use</a></li></ul></div>
+<div class="wide"><h2>Connect</h2><ul><li><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Instagram <span data-site="instagramHandle">{esc(DATA["instagramHandle"])}</span></a></li><li><a href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">YouTube <span data-site="youtubeHandle">{esc(DATA["youtubeHandle"])}</span></a></li><li><a href="mailto:{EMAIL}" data-site-mailto="email">Email</a></li></ul></div>
 </div></div>
-<svg class="foot-word" viewBox="0 0 1000 190" aria-hidden="true" focusable="false"><text x="0" y="160" textLength="1000" lengthAdjust="spacingAndGlyphs">theglodoc</text></svg>
-<div class="foot-fine"><span>What I share here is general health education. It is not a substitute for seeing a doctor. In an emergency, go to your nearest hospital.</span><span>© 2026 THEGLODOC · Dr. Athmika Prakash</span></div>
+<div class="foot-fine"><span class="note">What I share here is general health education. It is not a substitute for seeing a doctor. In an emergency, go to your nearest hospital.</span><nav class="legal" aria-label="Legal"><a href="/privacy-policy/">Privacy policy</a><a href="/medical-disclaimer/">Medical disclaimer</a><a href="/terms/">Terms of use</a></nav><span>© 2026 THEGLODOC · Dr. Athmika Prakash</span></div>
 </div></footer>'''
 
 PERSON_ID, ORG_ID, SITE_ID = ROOT + '/#person', ROOT + '/#organization', ROOT + '/#website'
@@ -242,8 +247,7 @@ def crumbs(trail):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
 
 def page_hero(h1, lede, trail, eyebrow='', media='', extra=''):
-    ey = f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''
-    copy = f'<div class="ph-copy">{crumbs(trail)}{ey}<h1>{h1}</h1><p class="lede">{lede}</p>{extra}</div>'
+    copy = f'<div class="ph-copy">{crumbs(trail)}<h1>{h1}</h1><p class="lede">{lede}</p>{extra}</div>'
     if media:
         return f'<section class="page-hero"><div class="wrap ph-grid">{copy}<div class="ph-media" data-reveal>{media}</div></div></section>'
     return f'<section class="page-hero"><div class="wrap">{copy}</div></section>'
@@ -292,16 +296,16 @@ def form(name, kind):
 def vcard(v, feature=False, tag=True):
     vid, title, slug, ck, cl = v
     return (f'<a class="vcard{" feature" if feature else ""}" href="https://www.youtube.com/shorts/{vid}" target="_blank" rel="noopener" data-yt="{vid}" data-title="{esc(title)}" data-cat="{ck}">'
-            f'<span class="frame">{picture("video-" + slug, "Video thumbnail: " + title, "(max-width:560px) 50vw, 260px")}{PLAY}'
-            + (f'<span class="tag">{cl}</span>' if tag else '') + f'</span><span class="vt">{esc(title)}</span><span class="vs">YouTube Short · Watch</span></a>')
+            f'<span class="frame">{picture("thumb-" + slug, "Video thumbnail: " + title, "(max-width:560px) 50vw, 260px")}{PLAY}'
+            f'</span><span class="vt">{esc(title)}</span><span class="vs">{esc(cl) + " · " if tag else ""}Short</span></a>')
 
 BV = DATA.get('brandVideos') or []
 def work(b, lazy=True):
     return (f'<figure class="work" data-reveal><div class="frame" role="button" tabindex="0" aria-label="Play the {esc(b["brand"])} video: {esc(b["title"])}" '
             f'data-bvideo="/videos/brand/{b["slug"]}.mp4" data-poster="/videos/brand/{b["slug"]}.jpg" data-title="{esc(b["brand"])}: {esc(b["title"])}">'
-            f'<picture><source type="image/webp" srcset="/videos/brand/{b["slug"]}.webp"><img src="/videos/brand/{b["slug"]}.jpg" alt="Still from the {esc(b["brand"])} video: {esc(b["title"])}" width="360" height="640" loading="lazy" decoding="async"></picture>'
+            f'<picture><source type="image/webp" srcset="/videos/brand/{b["slug"]}-cover.webp"><img src="/videos/brand/{b["slug"]}-cover.jpg" alt="Still from the {esc(b["brand"])} video: {esc(b["title"])}" width="480" height="600" loading="lazy" decoding="async"></picture>'
             f'<span class="paid">Paid partnership</span>{PLAY}</div>'
-            f'<figcaption><span class="who">{brand_logo(b["brand"], 18) or esc(b["brand"])}<span class="sr-only">{esc(b["brand"])}</span></span><span class="what">{esc(b["title"])}</span></figcaption></figure>')
+            f'<figcaption><span class="who">{esc(b["brand"])}</span><span class="what">{esc(b["title"])}</span></figcaption></figure>')
 
 TOPICS = [
  ('/womens-health/', 'women', "Women's Health", 'dr-athmika-coat-explain', 'Periods, PCOS, hormones and pregnancy myths. The questions people often feel too shy to ask.'),
@@ -309,10 +313,6 @@ TOPICS = [
  ('/skin-and-hair/', 'skin', 'Skin & Hair', 'dr-athmika-skin-closeup', 'Pigmentation, hair fall, sunscreen, and the skincare trends you can safely ignore.'),
  ('/medical-cosmetology/', 'spark', 'Medical Cosmetology', 'dr-athmika-consult-smile', 'What a procedure actually involves, who it suits, and what to ask before you book.'),
 ]
-TOPIC_ALT = {'dr-athmika-coat-explain': "Dr. Athmika Prakash in a white coat, speaking to camera in one of her health videos",
-             'dr-athmika-coat-curls': 'Dr. Athmika Prakash smiling while explaining a health topic in a video',
-             'dr-athmika-skin-closeup': 'Close-up of Dr. Athmika Prakash touching her cheek while explaining skincare',
-             'dr-athmika-consult-smile': 'Dr. Athmika Prakash in a white coat, smiling, during a skincare explainer'}
 
 def cta_split():
     return f'''<section class="section tight"><div class="wrap final">
@@ -326,9 +326,6 @@ def cta_split():
 h_title = 'Dr. Athmika Prakash | Doctor & Health Content Creator, Kerala'
 h_desc = "Dr. Athmika Prakash is a doctor and medical cosmetologist in Kerala who explains skin, hair and women's health on Instagram, and works with brands."
 fol_li = f'<li><strong data-site="instagramFollowers">{esc(FOL)}</strong><span>Instagram followers</span></li>' if FOL else ''
-RING = ('<div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="rp" d="M60,60 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"/></defs>'
-        '<text><textPath href="#rp" textLength="296" lengthAdjust="spacing">Kannur · Kerala · @the.glodoc ·</textPath></text></svg>'
-        '<img src="/images/theglodoc-mark-128.webp" alt="" width="44" height="44"></div>')
 hero = f'''<section class="hero" id="top"><div class="wrap hero-grid">
 <div class="hero-copy">
 <p class="eyebrow">Doctor · Medical cosmetologist · Kannur, Kerala</p>
@@ -366,14 +363,14 @@ intro = f'''<section class="section" id="about"><div class="wrap intro-grid">
 </div>
 </div></section>'''
 
-def topic_item(i, t):
+def topic_card(i, t):
     h, ic, name, img, d = t
-    return (f'<a class="topic" href="{h}" data-reveal style="--d:{(i % 2) * .08}s"><span class="frame">{picture(img, TOPIC_ALT[img], "(max-width:860px) 86vw, 46vw")}</span>'
-            f'<span class="meta"><span class="top"><span class="num">0{i + 1}</span><h3>{name}</h3></span><p>{d}</p><span class="tlink">Explore {ARR}</span></span></a>')
+    return (f'<a class="card topic" href="{h}" data-reveal style="--d:{i * .06:.2f}s"><span class="ix">{ico(ic)}</span><h3>{name}</h3><p>{d}</p><span class="tlink">Read more {ARR}</span></a>')
+TOPIC_CARDS = '<div class="topic-cards">' + ''.join(topic_card(i, t) for i, t in enumerate(TOPICS)) + '</div>'
 topics = f'''<section class="section bg-cream" id="topics"><div class="wrap">
 <div class="shead-row"><div class="shead"><p class="eyebrow">What I talk about</p><h2>Four topics I <em>keep coming back to.</em></h2><p class="lede">No miracle fixes and no guaranteed results. Just enough understanding to make a sensible decision, or to know when to get checked.</p></div>
 <a class="btn btn-ghost" href="/health-education/">Browse all topics {ARR}</a></div>
-<div class="topics">{''.join(topic_item(i, t) for i, t in enumerate(TOPICS))}</div>
+{TOPIC_CARDS}
 </div></section>'''
 
 
@@ -392,15 +389,10 @@ partner = f'''<section class="section bg-forest on-dark partner" id="partnership
 </div></section>'''
 
 
-GAL = DATA.get('instagramGallery') or []
-for i, g in enumerate(GAL):
-    make_img(g['image'], f'ig-{i + 1}', [320])
-ig_tiles = ''.join(f'<a class="ig-tile" href="{esc(g.get("url") or IG)}" target="_blank" rel="noopener" data-reveal style="--d:{i * .05:.2f}s">{picture(f"ig-{i + 1}", "Instagram Reel: " + g["caption"], "(max-width:560px) 33vw, 200px")}<span class="reel">{ico("reel")}</span><span class="cap">{esc(g["caption"])}</span></a>' for i, g in enumerate(GAL))
-instagram = f'''<section class="section bg-cream" id="instagram"><div class="wrap">
+instagram = f'''<section class="section tight ig-band" id="instagram"><div class="wrap">
 <div class="ig-head"><div class="stack" style="gap:14px"><p class="eyebrow">Where I post most</p><p class="ig-handle"><a href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">@the.<em>glodoc</em></a></p></div>
 <div class="ig-meta">{f'<p class="count"><span data-site="instagramFollowers">{esc(FOL)}</span><small>followers on Instagram</small></p>' if FOL else ''}<a class="btn" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram {ARR}</a><a class="tlink" href="/brand-partnerships/">Collaborate with me {ARR}</a></div></div>
-<div class="ig-grid">{ig_tiles}</div>
-</div></section>''' if GAL else ''
+</div></section>'''
 
 FAQS = [('I work for a brand. How do we get started?', 'Send a brief through the <a class="link" href="/brand-partnerships/#enquiry">partnership form</a>, or start with the <a class="link" href="/media-kit/">media kit</a> if you want the details first. Every paid post is labelled, and I don\'t promote prescription medicines or medical devices.'),
         ('What kind of brands do you work with?', 'Mostly skincare, haircare, wellness and healthcare. Over-the-counter supplements are considered case by case, with every claim checked against the label. So far I have worked with Purplle (Dermdoc), Coforest, Wrrens, HK Vitals and Nutriwave.'),
@@ -421,7 +413,7 @@ W0 = IMG['dr-athmika-prakash-portrait'][2]
 preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{", ".join(f"/images/dr-athmika-prakash-portrait-{w}.webp {w}w" for w in W0)}" '
            'imagesizes="(max-width:860px) 92vw, 520px" fetchpriority="high">\n')
 home = (head(h_title, h_desc, '/', home_ld, preload=preload) + header('/') + '<main id="main">\n'
-        + '\n'.join([hero, brandstrip, partner, intro, topics, instagram, faq, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
+        + '\n'.join([hero, brandstrip, partner, intro, topics, faq, instagram, cta_split()]) + '\n</main>\n' + FOOT + TAIL)
 open(OUT + '/index.html', 'w', encoding='utf-8').write(home)
 
 # ====================================================================== ABOUT
@@ -449,7 +441,7 @@ about_body = f'''<section class="section"><div class="wrap split center">
 </ul></div></div></section>
 <section class="section bg-cream"><div class="wrap">
 <div class="shead-row"><div class="shead"><p class="eyebrow">What I cover</p><h2>What you'll find <em>on my channels.</em></h2></div><a class="btn btn-ghost" href="/health-education/">Start reading {ARR}</a></div>
-<div class="topic-cards">{''.join(f'<a class="tcard" href="{h}" data-reveal style="--d:{i * .06:.2f}s"><span class="frame">{picture(img, TOPIC_ALT[img], "(max-width:560px) 45vw, 280px")}</span><h3>{n}</h3><p>{d}</p></a>' for i, (h, ic, n, img, d) in enumerate(TOPICS))}</div>
+{TOPIC_CARDS}
 </div></section>
 <section class="section"><div class="wrap split">
 <div class="shead" data-reveal><p class="eyebrow">How I work</p><h2>A few rules <em>I stick to.</em></h2></div>
@@ -464,7 +456,7 @@ write('/about/', 'About Dr. Athmika Prakash | Doctor & Health Educator, Kerala',
 t = [('Home', '/'), ('Health education', '/health-education/')]
 he_hero = page_hero('Health questions, <em>answered plainly.</em>', "Women's health, gut and everyday health, skin and hair, and medical cosmetology. Pick a topic to see what I cover.", t, 'Health education')
 he_body = f'''<section class="section tight"><div class="wrap">
-<div class="topics">{''.join(topic_item(i, x) for i, x in enumerate(TOPICS))}</div>
+{TOPIC_CARDS}
 </div></section>
 <section class="section tight"><div class="wrap narrow">{DISC}</div></section>
 {cta_split()}'''
@@ -475,11 +467,9 @@ write('/health-education/', "Health Education: Women's, Gut, Skin & Hair | Dr. A
 # ====================================================================== TOPIC PAGES
 def topic(path, title, desc, name, h1, lede, img, intro, questions, vsel, related):
     tr = [('Home', '/'), ('Health education', '/health-education/'), (name, path)]
-    hero = page_hero(h1, lede, tr, 'Health education',
-                     f'<div class="frame">{picture(img, TOPIC_ALT[img], "(max-width:860px) 92vw, 420px", eager=True)}</div>')
+    hero = page_hero(h1, lede, tr, 'Health education')
     qs = ''.join(f'<li>{q}</li>' for q in questions)
-    rel_cards = ''.join(f'<a class="tcard" href="{h}"><span class="frame">{picture(im, TOPIC_ALT[im], "(max-width:560px) 45vw, 280px")}</span><h3>{n}</h3><p>{d}</p></a>'
-                        for h, ic, n, im, d in TOPICS if h in [r[0] for r in related])
+    rel_cards = ''.join(topic_card(k, x) for k, x in enumerate([x for x in TOPICS if x[0] in [r[0] for r in related]]))
     vids = ''.join(vcard(v, tag=False) for v in VIDEOS if v[0] in (vsel or []))
     toc = [('overview', 'Overview'), ('questions', 'Questions')] + ([('watch', 'Watch')] if vids else []) + [('next', 'Keep going')]
     body = f'''<section class="section tight"><div class="wrap article">
@@ -498,7 +488,7 @@ def topic(path, title, desc, name, h1, lede, img, intro, questions, vsel, relate
 </article></div></section>
 <section class="section bg-cream"><div class="wrap">
 <div class="shead-row"><div class="shead"><p class="eyebrow">Related</p><h2>You might <em>also like.</em></h2></div><a class="btn btn-ghost" href="/health-education/">All topics {ARR}</a></div>
-<div class="topic-cards">{rel_cards}<a class="card" href="/videos/"><span class="ix">{ico("reel")}</span><h3>Health videos</h3><p>Quick explainers from Instagram and YouTube.</p><span class="tlink">Watch {ARR}</span></a></div>
+<div class="topic-cards three">{rel_cards}<a class="card topic" href="/videos/"><span class="ix">{ico("reel")}</span><h3>Health videos</h3><p>Quick explainers from Instagram and YouTube.</p><span class="tlink">Watch {ARR}</span></a></div>
 </div></section>'''
     write(path, title, desc, hero, body, tr, kind='CollectionPage', active='/health-education/')
 
@@ -530,7 +520,6 @@ topic('/medical-cosmetology/', 'Medical Cosmetology Explained | Dr. Athmika Prak
 # ====================================================================== VIDEOS
 t = [('Home', '/'), ('Videos', '/videos/')]
 v_hero = page_hero('Short videos, <em>straight answers.</em>', "Quick takes on everyday health, women's health and skin, plus the brand collaborations I've done, all in one place.", t, 'Videos',
-                   media='<div class="fan" aria-hidden="true">' + ''.join(f'<span class="frame">{picture("video-" + VIDEOS[i][2], "", "200px")}</span>' for i in (2, 0, 4)) + '</div>',
                    extra=f'<div class="cta-row"><a class="btn" href="{YT}" data-site-href="youtubeUrl" target="_blank" rel="noopener">Subscribe on YouTube {ARR}</a><a class="btn btn-ghost" href="{IG}" data-site-href="instagramUrl" target="_blank" rel="noopener">Follow on Instagram</a></div>')
 cats = []
 for v in VIDEOS:
@@ -611,7 +600,24 @@ open(OUT + '/_redirects', 'w').write('/index.html  /  301\n/home  /  301\n/partn
 
 # ====================================================================== media kit PDF + share image (rendered by Chromium)
 os.makedirs(OUT + '/media-kit', exist_ok=True)
+def smart(t):
+    out, skip, prev = [], 0, ' '
+    for part in re.split(r'(<[^>]+>)', t):
+        if part.startswith('<'):
+            m = re.match(r'<(/?)(script|style|textarea)\b', part)
+            if m: skip += -1 if m[1] else 1
+            if re.match(r'</?(p|li|h\d|div|td|summary|title|label|option)\b', part): prev = ' '
+        elif part and not skip:
+            part = part.replace('&#x27;', "'")
+            full = prev + part
+            full = re.sub(r"(?<=[\s(\[\u201c])'", '\u2018', full).replace("'", '\u2019')
+            full = re.sub(r'(?<=[\s(\[])"', '\u201c', full).replace('"', '\u201d')
+            part = full[len(prev):]
+            if part: prev = part[-1]
+        out.append(part)
+    return ''.join(out)
 for inp, out in [('build/media-kit-print.html', OUT + '/media-kit/theglodoc-media-kit.pdf'), ('build/og.html', OUT + '/images/og-dr-athmika-prakash-theglodoc.png')]:
+    _t = smart(open(inp, encoding='utf-8').read()); open(inp, 'w', encoding='utf-8').write(_t)
     r = subprocess.run(['node', 'seo/pdf.js', inp, out], capture_output=True, text=True)
     print(r.stdout.strip() or r.stderr.strip())
     assert os.path.exists(out), f'{out} not generated; needs node + playwright'
@@ -628,6 +634,13 @@ for _dp, _dn, _fn in os.walk(OUT):
             for a, v in _ver.items():
                 _h = _h.replace(f'"/{a}"', f'"/{a}?v={v}"')
             open(_p, 'w', encoding='utf-8').write(_h)
+
+# ====================================================================== typographic quotes (visible text only)
+for _d, _, _fs in os.walk(OUT):
+    for _f in _fs:
+        if _f.endswith('.html'):
+            _t = open(os.path.join(_d, _f), encoding='utf-8').read()
+            open(os.path.join(_d, _f), 'w', encoding='utf-8').write(smart(_t))
 
 # ====================================================================== zip
 os.makedirs('deploy-packages', exist_ok=True)

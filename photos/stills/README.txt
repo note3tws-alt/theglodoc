@@ -6,3 +6,4 @@ coat-explain.jpg   Dermdoc Reel, 0:23     (Women's health; 720p source)
 coat-curls.jpg     Coforest Reel, 0:02.5  (Gut and everyday health; 720p source)
 consult-smile.jpg  Purplle (Dermdoc) Reel, 0:36 (Medical cosmetology, consultations)
 Replace any of these with a real photo of the same name to upgrade the site; run python3 seo/build.py.
+Since 25 Dec 2026 the site only uses portrait-close.jpg; the video stills are kept but not shown.
